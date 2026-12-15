@@ -1,0 +1,77 @@
+import Link from "next/link";
+import Thumbnail from "./Thumbnail";
+import CategoryBadge from "./CategoryBadge";
+import { formatDate } from "@/lib/data";
+import { Article } from "@/lib/types";
+
+export default function ArticleCard({
+  article,
+  variant = "vertical",
+  className = "",
+}: {
+  article: Article;
+  variant?: "vertical" | "horizontal";
+  className?: string;
+}) {
+  if (variant === "horizontal") {
+    return (
+      <Link
+        href={`/article/${article.slug}`}
+        className={`group flex gap-4 ${className}`}
+      >
+        <Thumbnail
+          seed={article.imageSeed}
+          category={article.category}
+          youtubeId={article.youtubeId}
+          rounded="rounded-lg"
+          className="w-32 shrink-0 sm:w-40"
+        />
+        <div className="min-w-0">
+          <CategoryBadge category={article.category} />
+          <h3 className="mt-1.5 line-clamp-2 font-bold leading-snug text-ink group-hover:text-brand">
+            {article.title}
+          </h3>
+          <p className="mt-1 text-xs text-ink/50">
+            {formatDate(article.date)} · {article.readMinutes} min read
+          </p>
+        </div>
+      </Link>
+    );
+  }
+
+  return (
+    <Link
+      href={`/article/${article.slug}`}
+      className={`group flex flex-col overflow-hidden rounded-xl bg-white shadow-card transition-shadow hover:shadow-lift ${className}`}
+    >
+      <div className="relative">
+        <Thumbnail
+          seed={article.imageSeed}
+          category={article.category}
+          youtubeId={article.youtubeId}
+          rounded="rounded-none"
+        />
+        <div className="absolute left-3 top-3">
+          <CategoryBadge category={article.category} />
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="line-clamp-2 text-lg font-extrabold leading-snug text-ink group-hover:text-brand">
+          {article.title}
+        </h3>
+        <p className="mt-2 line-clamp-3 flex-1 text-sm text-ink/60">
+          {article.excerpt}
+        </p>
+        <div className="mt-3 flex items-center justify-between text-xs text-ink/50">
+          <span>{formatDate(article.date)}</span>
+          <span className="flex items-center gap-3">
+            <span className="flex items-center gap-1">♥ {article.likes}</span>
+            <span className="flex items-center gap-1">
+              💬 {article.comments.length}
+            </span>
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}
