@@ -2,19 +2,18 @@ import Link from "next/link";
 import Thumbnail from "@/components/Thumbnail";
 import CategoryBadge from "@/components/CategoryBadge";
 import ArticleCard from "@/components/ArticleCard";
-import { CATEGORIES, SITE, getFeatured, getAllArticles, getTrending, formatDate } from "@/lib/data";
+import { CATEGORIES, SITE, getFeatured, getAllArticles, getArticlesByCategory, getTrending, formatDate } from "@/lib/data";
 
 export default function HomePage() {
   const all = getAllArticles();
   const featured = getFeatured();
-  const hero = featured[0];
-  const secondary = featured.slice(1, 3);
-  const latest = all.filter((a) => a.slug !== hero?.slug).slice(0, 9);
-  const trending = getTrending(6);
+  const hero = featured[0] ?? all[0];
+  const latest = all.filter((a) => a.slug !== hero?.slug).slice(0, 6);
+  const trending = getTrending(5);
 
   return (
     <div className="mx-auto max-w-site px-4 py-8">
-      {/* Hero */}
+      {/* HERO / LEAD STORY */}
       {hero && (
         <section className="grid gap-6 lg:grid-cols-3">
           <Link
@@ -26,7 +25,7 @@ export default function HomePage() {
               category={hero.category}
               youtubeId={hero.youtubeId}
               rounded="rounded-2xl"
-              className="h-full min-h-[340px] w-full"
+              className="h-full min-h-[360px] w-full"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-6">
@@ -46,7 +45,7 @@ export default function HomePage() {
           </Link>
 
           <div className="flex flex-col gap-4">
-            {secondary.map((a) => (
+            {latest.slice(0, 3).map((a) => (
               <Link
                 key={a.id}
                 href={`/article/${a.slug}`}
@@ -71,29 +70,21 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Category shortcuts */}
-      <section className="mt-10">
-        <div className="rule-red mb-4" />
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
-            <Link
-              key={c.slug}
-              href={`/category/${c.slug}`}
-              className="rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-ink/80 transition-colors hover:border-brand hover:text-brand"
-            >
-              {c.name}
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Latest + Trending */}
-      <section className="mt-10 grid gap-10 lg:grid-cols-[1fr_320px]">
+      {/* LATEST + MOST READ */}
+      <section className="mt-12 grid gap-10 lg:grid-cols-[1fr_320px]">
         <div>
           <div className="rule-red mb-4" />
-          <h2 className="mb-5 text-2xl font-extrabold tracking-tight text-ink">
-            Latest News
-          </h2>
+          <div className="mb-5 flex items-baseline justify-between">
+            <h2 className="text-2xl font-extrabold tracking-tight text-ink">
+              Latest News
+            </h2>
+            <Link
+              href="/search"
+              className="text-sm font-semibold text-brand hover:underline"
+            >
+              All stories →
+            </Link>
+          </div>
           <div className="grid gap-6 sm:grid-cols-2">
             {latest.map((a) => (
               <ArticleCard key={a.id} article={a} />
@@ -140,6 +131,62 @@ export default function HomePage() {
             </button>
           </div>
         </aside>
+      </section>
+
+      {/* PER-SECTION MODULES — CDR-style "More from X" blocks */}
+      {CATEGORIES.map((cat) => {
+        const items = getArticlesByCategory(cat.slug)
+          .filter((a) => a.slug !== hero?.slug)
+          .slice(0, 4);
+        if (items.length === 0) return null;
+        return (
+          <section key={cat.slug} className="mt-12">
+            <div className="rule-red mb-4" />
+            <div className="mb-5 flex items-baseline justify-between">
+              <h2 className="text-2xl font-extrabold tracking-tight text-ink">
+                {cat.name}
+              </h2>
+              <Link
+                href={`/category/${cat.slug}`}
+                className="text-sm font-semibold text-brand hover:underline"
+              >
+                More from {cat.name} →
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {items.map((a) => (
+                <ArticleCard key={a.id} article={a} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
+
+      {/* NEWSLETTER CTA (end of homepage) */}
+      <section className="mt-14 overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand-dark p-8 text-center text-white sm:p-12">
+        <h2 className="text-2xl font-extrabold sm:text-3xl">
+          The headlines, by email
+        </h2>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">
+          A short digest of what matters across Ghana. Free, and you can leave
+          whenever you like.
+        </p>
+        <form className="mx-auto mt-5 flex max-w-md flex-col gap-2 sm:flex-row">
+          <input
+            type="email"
+            placeholder="you@email.com"
+            className="w-full rounded-md border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white outline-none placeholder:text-white/60 focus:border-white"
+          />
+          <button
+            type="button"
+            className="rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-brand hover:bg-white/90"
+          >
+            Subscribe (demo)
+          </button>
+        </form>
+        <p className="mt-3 text-xs text-white/60">
+          We send a confirmation link first, and never share your address.
+        </p>
       </section>
     </div>
   );
