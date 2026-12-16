@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Logo from "./Logo";
-import { CATEGORIES, SITE } from "@/lib/data";
+import { CATEGORIES, NAV_CATEGORIES, SITE } from "@/lib/data";
 
 const NAV = [
   { label: "Home", href: "/" },
-  ...CATEGORIES.map((c) => ({ label: c.name, href: `/category/${c.slug}` })),
+  ...NAV_CATEGORIES.map((c) => ({ label: c.name, href: `/category/${c.slug}` })),
 ];
 
 export default function Navbar() {
@@ -99,14 +99,21 @@ export default function Navbar() {
       {open && (
         <nav className="border-t border-black/5 bg-white px-4 py-2 lg:hidden">
           <div className="flex flex-col">
-            {NAV.map((item) => (
+            <Link
+              href="/"
+              onClick={() => setOpen(false)}
+              className="border-b border-black/5 py-2.5 text-sm font-semibold text-ink/80 hover:text-brand"
+            >
+              Home
+            </Link>
+            {CATEGORIES.map((c) => (
               <Link
-                key={item.href}
-                href={item.href}
+                key={c.slug}
+                href={`/category/${c.slug}`}
                 onClick={() => setOpen(false)}
                 className="border-b border-black/5 py-2.5 text-sm font-semibold text-ink/80 hover:text-brand"
               >
-                {item.label}
+                {c.name}
               </Link>
             ))}
             <form action="/search" method="get" className="flex py-3">

@@ -7,7 +7,7 @@ import ArticleCard from "@/components/ArticleCard";
 import LikeButton from "@/components/LikeButton";
 import ShareButtons from "@/components/ShareButtons";
 import CommentSection from "@/components/CommentSection";
-import { getArticle, getRelated, getAllArticles, formatDate, SITE } from "@/lib/data";
+import { getArticle, getRelated, getAllArticles, getCategory, formatDate, SITE } from "@/lib/data";
 
 export function generateStaticParams() {
   return getAllArticles().map((a) => ({ slug: a.slug }));
@@ -29,8 +29,32 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
 
   const related = getRelated(article);
 
+  const articleLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.title,
+    description: article.excerpt,
+    datePublished: article.date,
+    dateModified: article.date,
+    author: { "@type": "Person", name: article.author },
+    publisher: {
+      "@type": "NewsMediaOrganization",
+      "@id": `https://${SITE.domain}/#organization`,
+      name: SITE.name,
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://${SITE.domain}/article/${article.slug}`,
+    },
+    articleSection: getCategory(article.category).name,
+  };
+
   return (
     <article className="mx-auto max-w-site px-4 py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
+      />
       <nav className="mb-4 text-sm text-ink/50">
         <Link href="/" className="hover:text-brand">
           Home

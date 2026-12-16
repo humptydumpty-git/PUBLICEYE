@@ -1,11 +1,15 @@
 export type CategorySlug =
   | "ghana"
-  | "politics"
+  | "governance"
   | "business"
   | "sports"
   | "entertainment"
   | "opinion"
-  | "world";
+  | "world"
+  | "health"
+  | "education"
+  | "technology"
+  | "crime";
 
 export interface Category {
   slug: CategorySlug;
@@ -13,6 +17,8 @@ export interface Category {
   description: string;
   /** Tailwind gradient classes used for the category-themed placeholder art. */
   gradient: string;
+  /** Show in the top navigation bar (curated subset to avoid overflow). */
+  nav?: boolean;
 }
 
 export interface Comment {

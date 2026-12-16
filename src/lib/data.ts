@@ -19,13 +19,15 @@ export const CATEGORIES: Category[] = [
     description:
       "The stories shaping the nation — from Accra to the regions. Development, society, and the everyday lives of Ghanaians.",
     gradient: "from-red-600 via-rose-600 to-orange-500",
+    nav: true,
   },
   {
-    slug: "politics",
-    name: "Politics",
+    slug: "governance",
+    name: "Governance",
     description:
-      "Power, policy and accountability. Coverage of government, parliament, elections and the people who decide Ghana's future.",
+      "Power, policy and public accountability. Coverage of government, parliament, the judiciary and the people who decide Ghana's future.",
     gradient: "from-slate-800 via-slate-700 to-red-700",
+    nav: true,
   },
   {
     slug: "business",
@@ -33,6 +35,7 @@ export const CATEGORIES: Category[] = [
     description:
       "Markets, money and enterprise. The economy, cedi, SMEs, fintech and the deals moving Ghana forward.",
     gradient: "from-emerald-700 via-teal-600 to-emerald-500",
+    nav: true,
   },
   {
     slug: "sports",
@@ -40,6 +43,7 @@ export const CATEGORIES: Category[] = [
     description:
       "Football, athletics and beyond. Black Stars, local leagues, and Ghana's champions on the pitch and the track.",
     gradient: "from-amber-600 via-yellow-500 to-lime-500",
+    nav: true,
   },
   {
     slug: "entertainment",
@@ -47,6 +51,7 @@ export const CATEGORIES: Category[] = [
     description:
       "Music, film, culture and celebrity. Ghana's creative industry and the stars lighting up screens and stages.",
     gradient: "from-fuchsia-600 via-purple-600 to-indigo-500",
+    nav: true,
   },
   {
     slug: "opinion",
@@ -54,15 +59,47 @@ export const CATEGORIES: Category[] = [
     description:
       "Analysis and perspective. Voices on the issues that matter — bold, direct and made for debate.",
     gradient: "from-zinc-700 via-zinc-600 to-red-600",
+    nav: true,
   },
   {
     slug: "world",
     name: "World",
     description:
-      "Ghana in the world and the world in Ghana. International news with a clearly Ghanaian lens.",
+      "Ghana in the world and the world in Ghana. Africa and international news with a clearly Ghanaian lens.",
     gradient: "from-sky-700 via-blue-600 to-cyan-500",
+    nav: true,
+  },
+  {
+    slug: "health",
+    name: "Health",
+    description:
+      "Public health, hospitals, wellbeing and the policies that keep Ghanaians healthy.",
+    gradient: "from-rose-600 via-pink-600 to-red-500",
+  },
+  {
+    slug: "education",
+    name: "Education",
+    description:
+      "Schools, universities, exams and the ideas shaping Ghana's next generation.",
+    gradient: "from-indigo-700 via-blue-700 to-sky-600",
+  },
+  {
+    slug: "technology",
+    name: "Technology",
+    description:
+      "Gadgets, startups, telecoms and digital life — how technology is changing Ghana.",
+    gradient: "from-violet-700 via-purple-700 to-fuchsia-600",
+  },
+  {
+    slug: "crime",
+    name: "Crime & Justice",
+    description:
+      "Courts, policing and the rule of law — accountability when it matters most.",
+    gradient: "from-stone-800 via-neutral-700 to-red-700",
   },
 ];
+
+export const NAV_CATEGORIES = CATEGORIES.filter((c) => c.nav);
 
 export function getCategory(slug: CategorySlug): Category {
   return CATEGORIES.find((c) => c.slug === slug) ?? CATEGORIES[0];
@@ -122,7 +159,7 @@ export const ARTICLES: Article[] = [
       { type: "p", text: "The Finance Minister described the outcome as 'a budget for delivery', while the minority spokesman warned that the numbers depended on optimistic revenue assumptions." },
       { type: "quote", text: "We have delivered a budget that protects the vulnerable while keeping the economy on track." },
     ],
-    category: "politics",
+    category: "governance",
     author: "Kwame Osei",
     date: "2026-12-13",
     readMinutes: 5,
@@ -382,7 +419,7 @@ export const ARTICLES: Article[] = [
       ]},
       { type: "quote", text: "Policy is only useful when people understand it." },
     ],
-    category: "politics",
+    category: "governance",
     author: "Kwame Osei",
     date: "2026-12-03",
     readMinutes: 2,
@@ -391,6 +428,102 @@ export const ARTICLES: Article[] = [
     likes: 357,
     youtubeId: "aqz-KE-bpKQ", // demo embed id (Big Buck Bunny) — replace with real footage
     comments: [],
+  },
+  {
+    id: "a13",
+    slug: "korle-bu-commission-flags-delayed-equipment",
+    title: "Korle Bu board flags delayed medical equipment as waiting lists grow",
+    excerpt:
+      "Ghana's largest teaching hospital says lifesaving scanners ordered last year are still stuck in procurement, deepening pressure on overcrowded wards.",
+    body: [
+      { type: "p", text: "The board of Korle Bu Teaching Hospital has raised concern that imaging equipment ordered more than a year ago has yet to be delivered, warning that the delay is stretching already overcrowded wards." },
+      { type: "p", text: "Administrators say patient waiting times for scans have lengthened, forcing some referrals to be deferred. They are calling for a streamlined procurement route for critical hospital supplies." },
+      { type: "h2", text: "Why it matters" },
+      { type: "p", text: "Korle Bu is the referral hospital for much of West Africa. Delays here ripple across the health system and onto smaller regional facilities." },
+      { type: "quote", text: "When the machine does not arrive, the queue does not disappear — it just gets longer." },
+    ],
+    category: "health",
+    author: "Dr. Adwoa Mensah",
+    date: "2026-12-04",
+    readMinutes: 3,
+    imageSeed: "korlebu",
+    featured: false,
+    likes: 241,
+    comments: [
+      { id: "c11", author: "Kofi A.", text: "Hope this gets sorted quickly.", date: "2026-12-04", approved: true },
+    ],
+  },
+  {
+    id: "a14",
+    slug: "free-shs-expands-technical-institutes",
+    title: "Free SHS expansion adds 12 new technical institutes to the programme",
+    excerpt:
+      "The government says the latest phase brings vocational and technical tracks into the free secondary-education umbrella for the first time at scale.",
+    body: [
+      { type: "p", text: "Twelve technical and vocational institutes have been brought into the Free Senior High School programme, a shift the education ministry says is meant to broaden the paths available to Ghanaian teenagers." },
+      { type: "p", text: "Officials argue that expanding technical tracks helps address skills gaps in construction, agriculture and manufacturing." },
+      { type: "h2", text: "What students should know" },
+      { type: "list", items: [
+        "New institutes join from the next academic term",
+        "Boarding and feeding covered where applicable",
+        "Placement via the existing school-selection portal",
+      ]},
+      { type: "quote", text: "Education is the cheapest infrastructure a country can build." },
+    ],
+    category: "education",
+    author: "Yaa Asantewaa",
+    date: "2026-12-03",
+    readMinutes: 3,
+    imageSeed: "school",
+    featured: false,
+    likes: 198,
+    comments: [],
+  },
+  {
+    id: "a15",
+    slug: "ghana-5g-coverage-doubles",
+    title: "Ghana's 5G coverage doubles in a year as rural rollout begins",
+    excerpt:
+      "Operators say the next phase targets district capitals, though handset affordability remains the real bottleneck.",
+    body: [
+      { type: "p", text: "Ghana's 5G network now reaches roughly twice the population it did a year ago, with operators beginning the harder task of extending coverage to district capitals." },
+      { type: "p", text: "Analysts note that network reach is only half the story — the cost of compatible handsets still limits who can actually use the faster speeds." },
+      { type: "h2", text: "The affordability gap" },
+      { type: "p", text: "Even where the signal is strong, many users remain on 4G devices, blunting the impact of the upgrade on everyday experience." },
+      { type: "quote", text: "Coverage is a map. Affordability is the road." },
+    ],
+    category: "technology",
+    author: "Kwame Osei",
+    date: "2026-12-02",
+    readMinutes: 3,
+    imageSeed: "5g",
+    featured: false,
+    likes: 167,
+    comments: [],
+  },
+  {
+    id: "a16",
+    slug: "police-break-cyberfraud-syndicate",
+    title: "Police break cyber-fraud syndicate operating from Accra suburb",
+    excerpt:
+      "Investigators say the ring targeted victims abroad using fake investment pitches; several suspects are due in court.",
+    body: [
+      { type: "p", text: "The Criminal Investigations Department says it has dismantled a cyber-fraud syndicate operating from a rented villa in an Accra suburb, arresting several suspects alleged to have targeted victims overseas." },
+      { type: "p", text: "Police recovered laptops, SIM cards and ledgers they say detail the operation's reach. The suspects are expected to appear in court this week." },
+      { type: "h2", text: "Accountability matters" },
+      { type: "p", text: "Cybercrime investigators stress that Ghana's reputation is bound up in how swiftly and transparently such cases are prosecuted." },
+      { type: "quote", text: "Justice done quietly is justice half-seen." },
+    ],
+    category: "crime",
+    author: "Editorial Board",
+    date: "2026-12-01",
+    readMinutes: 3,
+    imageSeed: "cybercrime",
+    featured: false,
+    likes: 289,
+    comments: [
+      { id: "c12", author: "Mensah", text: "Good job by the CID.", date: "2026-12-01", approved: true },
+    ],
   },
 ];
 

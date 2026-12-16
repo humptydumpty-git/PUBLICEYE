@@ -20,6 +20,39 @@ export const metadata: Metadata = {
   },
 };
 
+// Structured data for search engines (Google News / Discover eligibility)
+const siteLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NewsMediaOrganization",
+      "@id": `https://${SITE.domain}/#organization`,
+      name: SITE.name,
+      url: `https://${SITE.domain}`,
+      logo: {
+        "@type": "ImageObject",
+        url: `https://${SITE.domain}/icon.svg`,
+      },
+      sameAs: [`https://${SITE.domain}`],
+      description: SITE.taglineAlt,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `https://${SITE.domain}/#website`,
+      url: `https://${SITE.domain}`,
+      name: SITE.name,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `https://${SITE.domain}/search?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -28,6 +61,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-white font-sans text-ink antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd) }}
+        />
         <Navbar />
         <BreakingTicker />
         <main>{children}</main>
