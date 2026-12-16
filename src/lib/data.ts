@@ -129,7 +129,7 @@ export const ARTICLES: Article[] = [
     ],
     category: "ghana",
     author: "Ama Serwaa",
-    date: "2026-12-14",
+    date: "2026-12-15T06:45:00",
     readMinutes: 4,
     imageSeed: "accra-bus",
     featured: true,
@@ -161,7 +161,7 @@ export const ARTICLES: Article[] = [
     ],
     category: "governance",
     author: "Kwame Osei",
-    date: "2026-12-13",
+    date: "2026-12-15T02:10:00",
     readMinutes: 5,
     imageSeed: "parliament",
     featured: true,
@@ -585,4 +585,39 @@ export function formatDate(iso: string): string {
     month: "short",
     year: "numeric",
   });
+}
+
+/** CDR-style relative freshness label, e.g. "2 hours ago", "Yesterday". */
+export function formatRelative(iso: string): string {
+  const then = new Date(iso).getTime();
+  const diff = Math.max(0, Date.now() - then);
+  const MIN = 60_000;
+  const HOUR = 60 * MIN;
+  const DAY = 24 * HOUR;
+  const WEEK = 7 * DAY;
+  const MONTH = 30 * DAY;
+  const YEAR = 365 * DAY;
+
+  if (diff < HOUR) {
+    const m = Math.floor(diff / MIN);
+    return m <= 1 ? "Just now" : `${m} minutes ago`;
+  }
+  if (diff < DAY) {
+    const h = Math.floor(diff / HOUR);
+    return h === 1 ? "1 hour ago" : `${h} hours ago`;
+  }
+  if (diff < WEEK) {
+    const d = Math.floor(diff / DAY);
+    return d === 1 ? "Yesterday" : `${d} days ago`;
+  }
+  if (diff < MONTH) {
+    const w = Math.floor(diff / WEEK);
+    return w === 1 ? "1 week ago" : `${w} weeks ago`;
+  }
+  if (diff < YEAR) {
+    const mo = Math.floor(diff / MONTH);
+    return mo === 1 ? "1 month ago" : `${mo} months ago`;
+  }
+  const y = Math.floor(diff / YEAR);
+  return y === 1 ? "1 year ago" : `${y} years ago`;
 }

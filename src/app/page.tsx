@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import Thumbnail from "@/components/Thumbnail";
 import CategoryBadge from "@/components/CategoryBadge";
 import ArticleCard from "@/components/ArticleCard";
-import { CATEGORIES, SITE, getFeatured, getAllArticles, getArticlesByCategory, getTrending, formatDate } from "@/lib/data";
+import RelativeTime from "@/components/RelativeTime";
+import NewsletterForm from "@/components/NewsletterForm";
+import AdSlot from "@/components/AdSlot";
+import { CATEGORIES, SITE, getFeatured, getAllArticles, getArticlesByCategory, getTrending } from "@/lib/data";
 
 export default function HomePage() {
   const all = getAllArticles();
@@ -39,7 +43,7 @@ export default function HomePage() {
                 {hero.excerpt}
               </p>
               <p className="mt-3 text-xs text-white/60">
-                {hero.author} · {formatDate(hero.date)} · {hero.readMinutes} min read
+                {hero.author} · <RelativeTime date={hero.date} /> · {hero.readMinutes} min read
               </p>
             </div>
           </Link>
@@ -108,7 +112,7 @@ export default function HomePage() {
                 >
                   {a.title}
                   <span className="mt-1 block text-xs font-normal text-ink/50">
-                    {formatDate(a.date)}
+                    <RelativeTime date={a.date} />
                   </span>
                 </Link>
               </li>
@@ -123,42 +127,40 @@ export default function HomePage() {
               {SITE.tagline}. Get the stories Ghana is talking about — straight
               to your inbox.
             </p>
-            <button
-              type="button"
-              className="mt-4 w-full rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
-            >
-              Subscribe (demo)
-            </button>
+            <NewsletterForm variant="card" />
           </div>
         </aside>
       </section>
 
       {/* PER-SECTION MODULES — CDR-style "More from X" blocks */}
-      {CATEGORIES.map((cat) => {
+      {CATEGORIES.map((cat, idx) => {
         const items = getArticlesByCategory(cat.slug)
           .filter((a) => a.slug !== hero?.slug)
           .slice(0, 4);
         if (items.length === 0) return null;
         return (
-          <section key={cat.slug} className="mt-12">
-            <div className="rule-red mb-4" />
-            <div className="mb-5 flex items-baseline justify-between">
-              <h2 className="text-2xl font-extrabold tracking-tight text-ink">
-                {cat.name}
-              </h2>
-              <Link
-                href={`/category/${cat.slug}`}
-                className="text-sm font-semibold text-brand hover:underline"
-              >
-                More from {cat.name} →
-              </Link>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {items.map((a) => (
-                <ArticleCard key={a.id} article={a} />
-              ))}
-            </div>
-          </section>
+          <Fragment key={cat.slug}>
+            <section className="mt-12">
+              <div className="rule-red mb-4" />
+              <div className="mb-5 flex items-baseline justify-between">
+                <h2 className="text-2xl font-extrabold tracking-tight text-ink">
+                  {cat.name}
+                </h2>
+                <Link
+                  href={`/category/${cat.slug}`}
+                  className="text-sm font-semibold text-brand hover:underline"
+                >
+                  More from {cat.name} →
+                </Link>
+              </div>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {items.map((a) => (
+                  <ArticleCard key={a.id} article={a} />
+                ))}
+              </div>
+            </section>
+            {idx === 3 && <AdSlot size="leaderboard" />}
+          </Fragment>
         );
       })}
 
@@ -171,19 +173,7 @@ export default function HomePage() {
           A short digest of what matters across Ghana. Free, and you can leave
           whenever you like.
         </p>
-        <form className="mx-auto mt-5 flex max-w-md flex-col gap-2 sm:flex-row">
-          <input
-            type="email"
-            placeholder="you@email.com"
-            className="w-full rounded-md border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white outline-none placeholder:text-white/60 focus:border-white"
-          />
-          <button
-            type="button"
-            className="rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-brand hover:bg-white/90"
-          >
-            Subscribe (demo)
-          </button>
-        </form>
+        <NewsletterForm variant="banner" />
         <p className="mt-3 text-xs text-white/60">
           We send a confirmation link first, and never share your address.
         </p>

@@ -43,6 +43,11 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/advertise" className="hover:text-brand-light">
+                Advertise
+              </Link>
+            </li>
+            <li>
               <Link href="/contact" className="hover:text-brand-light">
                 Contact
               </Link>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Thumbnail from "./Thumbnail";
 import CategoryBadge from "./CategoryBadge";
-import { formatDate } from "@/lib/data";
+import RelativeTime from "./RelativeTime";
 import { Article } from "@/lib/types";
 
 export default function ArticleCard({
@@ -32,7 +32,7 @@ export default function ArticleCard({
             {article.title}
           </h3>
           <p className="mt-1 text-xs text-ink/50">
-            {formatDate(article.date)} · {article.readMinutes} min read
+            <RelativeTime date={article.date} /> · {article.readMinutes} min read
           </p>
         </div>
       </Link>
@@ -63,7 +63,9 @@ export default function ArticleCard({
           {article.excerpt}
         </p>
         <div className="mt-3 flex items-center justify-between text-xs text-ink/50">
-          <span>{formatDate(article.date)}</span>
+          <span>
+            <RelativeTime date={article.date} />
+          </span>
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1">♥ {article.likes}</span>
             <span className="flex items-center gap-1">

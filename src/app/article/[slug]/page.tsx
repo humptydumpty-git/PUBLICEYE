@@ -7,6 +7,7 @@ import ArticleCard from "@/components/ArticleCard";
 import LikeButton from "@/components/LikeButton";
 import ShareButtons from "@/components/ShareButtons";
 import CommentSection from "@/components/CommentSection";
+import AdSlot from "@/components/AdSlot";
 import { getArticle, getRelated, getAllArticles, getCategory, formatDate, SITE } from "@/lib/data";
 
 export function generateStaticParams() {
@@ -123,6 +124,9 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             })}
           </div>
 
+          {/* In-article ad */}
+          <AdSlot size="inline" />
+
           {/* Engagement */}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-black/10 py-5">
             <LikeButton slug={article.slug} initialLikes={article.likes} />
@@ -137,6 +141,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
 
         {/* Sidebar */}
         <aside className="space-y-8">
+          <AdSlot size="rectangle" />
           <div>
             <h3 className="mb-4 text-lg font-extrabold text-ink">More from {article.category}</h3>
             <div className="space-y-5">

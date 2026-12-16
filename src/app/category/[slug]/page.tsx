@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ArticleCard from "@/components/ArticleCard";
+import AdSlot from "@/components/AdSlot";
 import { CATEGORIES, getArticlesByCategory, getCategory } from "@/lib/data";
 import { CategorySlug } from "@/lib/types";
 
@@ -30,6 +31,8 @@ export default function CategoryPage({ params }: { params: { slug: string } }) {
         </h1>
         <p className="mt-2 max-w-2xl text-ink/60">{cat.description}</p>
       </div>
+
+      <AdSlot size="leaderboard" />
 
       {articles.length === 0 ? (
         <p className="rounded-xl border border-dashed border-black/15 p-10 text-center text-ink/50">
