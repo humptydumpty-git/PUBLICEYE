@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Fragment } from "react";
 import Thumbnail from "@/components/Thumbnail";
 import CategoryBadge from "@/components/CategoryBadge";
 import ArticleCard from "@/components/ArticleCard";
@@ -68,7 +67,7 @@ export default async function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                <span className="rounded bg-brand px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                <span className="rounded bg-gold px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-ink">
                   Top Story
                 </span>
                 <CategoryBadge category={hero.category} asLink={false} />
@@ -86,11 +85,11 @@ export default async function HomePage() {
           </Link>
 
           <div className="flex flex-col gap-4">
-            {latest.slice(0, 3).map((a) => (
+            {latest.slice(0, 2).map((a) => (
               <Link
                 key={a.id}
                 href={`/article/${a.slug}`}
-                className="group flex min-h-11 gap-3 rounded-xl border border-black/5 bg-white p-3 shadow-card hover:shadow-lift sm:gap-4"
+                className="group flex min-h-11 gap-3 rounded-xl border border-black/5 bg-white p-3 sm:gap-4"
               >
                 <Thumbnail
                   seed={a.imageSeed}
@@ -133,9 +132,9 @@ export default async function HomePage() {
 
       {/* LATEST + MOST READ — side-by-side from tablet (md) up, so tablets
           get the full layout instead of one long stacked column. */}
-      <section className="mt-10 grid gap-8 md:grid-cols-[1fr_280px] md:gap-10 lg:grid-cols-[1fr_320px] sm:mt-12">
+      <section className="mt-12 grid gap-8 md:grid-cols-[1fr_280px] md:gap-10 lg:grid-cols-[1fr_320px] sm:mt-16">
         <div>
-          <div className="rule-red mb-4" />
+          <div className="rule-gold mb-4" />
           <div className="mb-5 flex items-baseline justify-between gap-3">
             <h2 className="text-2xl font-extrabold tracking-tight text-ink">
               Latest News
@@ -203,16 +202,7 @@ export default async function HomePage() {
             ))}
           </ol>
 
-          <div className="mt-8 rounded-xl bg-ink p-5 text-white">
-            <h3 className="text-sm font-bold uppercase tracking-wide text-brand-light">
-              Stay informed
-            </h3>
-            <p className="mt-2 text-sm text-white/70">
-              {SITE.tagline}. Get the stories Ghana is talking about — straight
-              to your inbox.
-            </p>
-            <NewsletterForm variant="card" />
-          </div>
+          <AdSlot size="rectangle" />
         </aside>
       </section>
 
@@ -236,40 +226,39 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* PER-SECTION MODULES — CDR-style "More from X" blocks */}
-      {CATEGORIES.map((cat, idx) => {
+      {/* PER-SECTION MODULES — CDR-style "More from X" blocks. Three
+          stories each keeps the page scannable; the full section lives
+          on its category page. */}
+      {CATEGORIES.map((cat) => {
         const items = (byCategory.get(cat.slug) ?? [])
           .filter((a) => a.slug !== hero?.slug)
-          .slice(0, 4);
+          .slice(0, 3);
         if (items.length === 0) return null;
         return (
-          <Fragment key={cat.slug}>
-            <section className="mt-12">
-              <div className="rule-red mb-4" />
-              <div className="mb-5 flex items-baseline justify-between">
-                <h2 className="text-2xl font-extrabold tracking-tight text-ink">
-                  {cat.name}
-                </h2>
-                <Link
-                  href={`/category/${cat.slug}`}
-                  className="text-sm font-semibold text-brand hover:underline"
-                >
-                  More from {cat.name} →
-                </Link>
-              </div>
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-6">
-                {items.map((a) => (
-                  <ArticleCard key={a.id} article={a} />
-                ))}
-              </div>
-            </section>
-            {idx === 3 && <AdSlot size="leaderboard" />}
-          </Fragment>
+          <section key={cat.slug} className="mt-14">
+            <div className="rule-gold mb-4" />
+            <div className="mb-5 flex items-baseline justify-between">
+              <h2 className="text-2xl font-extrabold tracking-tight text-ink">
+                {cat.name}
+              </h2>
+              <Link
+                href={`/category/${cat.slug}`}
+                className="text-sm font-semibold text-brand hover:underline"
+              >
+                More from {cat.name} →
+              </Link>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-6">
+              {items.map((a) => (
+                <ArticleCard key={a.id} article={a} />
+              ))}
+            </div>
+          </section>
         );
       })}
 
-      {/* NEWSLETTER CTA (end of homepage) */}
-      <section className="mt-12 overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand-dark p-6 text-center text-white sm:mt-14 sm:p-10 lg:p-12">
+      {/* NEWSLETTER CTA (end of homepage) — the only newsletter block. */}
+      <section className="mt-14 overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand-dark p-6 text-center text-white sm:mt-16 sm:p-10 lg:p-12">
         <h2 className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
           The headlines, by email
         </h2>

@@ -540,10 +540,6 @@ export function getFeatured(): Article[] {
   return getAllArticles().filter((a) => a.featured);
 }
 
-export function getBreaking(): Article[] {
-  return getAllArticles().filter((a) => a.breaking);
-}
-
 export function getTrending(limit = 5): Article[] {
   return [...ARTICLES]
     .sort((a, b) => b.likes + b.comments.length * 10 - (a.likes + a.comments.length * 10))

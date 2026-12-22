@@ -110,11 +110,6 @@ export async function getFeatured(): Promise<Article[]> {
   return all.filter((a) => a.featured);
 }
 
-export async function getBreaking(): Promise<Article[]> {
-  const all = await fetchPublishedArticles();
-  return all.filter((a) => a.breaking);
-}
-
 export async function getTrending(limit = 5): Promise<Article[]> {
   const all = await fetchPublishedArticles();
   return [...all]

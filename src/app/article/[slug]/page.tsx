@@ -286,7 +286,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
       {/* Related grid */}
       {related.length > 0 && (
         <section className="mt-12 sm:mt-14">
-          <div className="rule-red mb-4" />
+          <div className="rule-gold mb-4" />
           <h2 className="mb-5 text-2xl font-extrabold tracking-tight text-ink">
             Related Stories
           </h2>

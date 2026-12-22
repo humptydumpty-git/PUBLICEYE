@@ -54,7 +54,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionLd) }}
       />
       <header>
-        <div className="rule-red mb-2" />
+        <div className="rule-gold mb-2" />
         <div className="mb-8">
           <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             {cat.name}

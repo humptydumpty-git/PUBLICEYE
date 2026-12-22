@@ -114,21 +114,8 @@ export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [today, setToday] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    setToday(
-      new Date().toLocaleDateString("en-GB", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Africa/Accra",
-      })
-    );
-  }, []);
 
   // Close the mobile menu with Escape / when tapping outside it.
   useEffect(() => {
@@ -184,21 +171,6 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Date / utility bar (MyJoyOnline-style newspaper masthead strip) */}
-      <div className="bg-ink text-white">
-        <div className="mx-auto flex max-w-site items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6">
-          <span className="truncate font-medium text-white/80">
-            {today ? `${today} · Accra, Ghana` : SITE.tagline}
-          </span>
-          <span className="hidden shrink-0 font-semibold tracking-wide text-brand-light sm:block">
-            {SITE.tagline}
-          </span>
-          <span className="hidden shrink-0 text-white/60 lg:block">
-            {SITE.domain}
-          </span>
-        </div>
-      </div>
-
       <header className="sticky top-0 z-50 bg-white/95 shadow-sm backdrop-blur">
         {/* Masthead row — logo shrinks on phones so it never overflows. */}
         <div className="mx-auto flex max-w-site items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-6 sm:py-2">

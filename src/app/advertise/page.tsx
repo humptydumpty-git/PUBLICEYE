@@ -39,7 +39,7 @@ const INVENTORY = [
 export default function AdvertisePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
-      <div className="rule-red mb-4" />
+      <div className="rule-gold mb-4" />
       <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
         Advertise with {SITE.name}
       </h1>

@@ -8,14 +8,14 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          DEFAULT: "#E30613", // Strong red — urgency, importance, energy
-          dark: "#B80510",
-          light: "#FF2B38",
+          DEFAULT: "#A61919", // Deep editorial red — reserved for breaking, primary buttons and small accents
+          dark: "#7C1212",
+          light: "#C62828",
         },
-        ink: "#111111", // Near-black text
-        paper: "#FFFFFF",
-        mist: "#F5F5F4", // soft grey background
-        gold: "#C8A24B", // premium accent
+        ink: "#1C1A17", // Warm black — text and dark bars
+        paper: "#FAF8F5", // Warm off-white page background
+        mist: "#F3EFE9", // Warm soft background
+        gold: "#C8A24B", // Premium accent — section rules, badges
       },
       fontFamily: {
         // "Inter Variable" is self-hosted via @fontsource-variable/inter;
