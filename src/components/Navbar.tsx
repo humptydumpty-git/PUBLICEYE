@@ -14,17 +14,9 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
 
   if (loading) return <span className="h-11 w-20 animate-pulse rounded-md bg-mist" />;
 
-  if (!user) {
-    return (
-      <Link
-        href="/login"
-        onClick={onNavigate}
-        className="flex min-h-11 items-center rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark sm:px-4"
-      >
-        Sign in
-      </Link>
-    );
-  }
+  // Signed-out visitors see no sign-in entry point: access is by direct
+  // URL only (/pe-access), so the login is never advertised publicly.
+  if (!user) return null;
 
   const label = profile?.display_name || profile?.email || user.email || "Account";
   const initial = label.trim().charAt(0).toUpperCase();
@@ -33,7 +25,7 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
     setOpen(false);
     onNavigate?.();
     await signOut();
-    router.replace("/login");
+    router.replace("/");
     router.refresh();
   }
 

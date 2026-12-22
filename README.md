@@ -79,8 +79,10 @@ npm run start    # serves the optimized build on :3000
 
 ## Accounts, roles & authentication (Supabase Auth)
 
-- **Sign-in:** `/login` for everyone — site users, editors and administrators.
-  There is **no public registration**; the administrator creates every account.
+- **Sign-in:** the hidden `/pe-access` page (direct URL only — no sign-in
+  button or link is shown anywhere on the public site) for site users,
+  editors and administrators. There is **no public registration**; the
+  administrator creates every account.
 - **Roles:** `admin` (full control), `editor` (Secure Desk access), `user`
   (site account) — stored in `public.pe_users` (Postgres + RLS), identity in
   Supabase Auth.

@@ -64,7 +64,7 @@ export default function SetupPage() {
               asked to set a new password right away.
             </p>
             <Link
-              href="/login"
+              href="/pe-access"
               className="mt-4 block rounded-md bg-brand px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-dark"
             >
               Go to sign-in

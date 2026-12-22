@@ -27,7 +27,7 @@ export default function ChangePasswordPage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace("/login?next=%2Fchange-password");
+      router.replace("/pe-access?next=%2Fchange-password");
     }
   }, [loading, user, router]);
 

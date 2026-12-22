@@ -42,7 +42,7 @@ export default function IdleLogout({
       /* storage unavailable — redirect still carries the reason */
     }
     await signOut();
-    router.replace("/login?reason=idle");
+    router.replace("/pe-access?reason=idle");
     router.refresh();
   }, [clearTimers, signOut, router]);
 
