@@ -2,9 +2,11 @@
 
 A visual **prototype** of the redesigned news platform described in
 `The_Public_Eye_Media_System_Design_Document.pdf`
-(thepubliceyemedia.com). It uses realistic **demo data** — latest news,
-Ghana-focused categories, breaking-news ticker, trending, article pages with
-YouTube embeds, likes, comments and a secret admin area.
+(thepubliceyemedia.com). News content is **real, current Ghana reporting** —
+rewritten in our own words from established outlets (MyJoyOnline, Ghanaian
+Times, 3News, GhanaWeb, NewsGhana, GNA) with a source link on every article
+— plus Ghana-focused categories, a breaking-news ticker, trending, article
+pages, likes, comments and a secret admin area.
 
 Built with **Next.js 14 (App Router) + TypeScript + Tailwind CSS**, matching
 the technical recommendation in the design brief.
@@ -59,11 +61,14 @@ npm run start    # serves the optimized build on :3000
   — defined in `tailwind.config.ts`.
 - Tagline: **"Watching What Matters"** / **"The Public's Eye on Ghana"**.
 
-**Demo data**
-- 12 Ghana-focused sample articles in `src/lib/data.ts`, including **3 with
-  YouTube embeds** (the brief asked for at least two).
-- Placeholder thumbnails are generated locally (`Thumbnail.tsx`) so nothing
-  depends on external image hosts — swap for real photos / Cloudinary later.
+**News content**
+- 14 real articles in `src/lib/data.ts` (December 2026), each attributed to
+  its source outlet with a link to the original report (`source` /
+  `sourceUrl` on the `Article` type).
+- Featured images are local illustrative photos in `public/images/`; swap for
+  rights-cleared newsroom photos / Cloudinary later. The `Thumbnail`
+  component still generates branded placeholder art when an article has no
+  image.
 
 ---
 
@@ -112,8 +117,9 @@ on login/comments, and regular backups (see the design doc's Security section).
 
 ## From prototype to production
 
-This prototype is intentionally backend-free (in-memory demo data) so it runs
-anywhere. To make it production-ready per the brief:
+This build is intentionally backend-free for news content (in-memory data in
+`src/lib/data.ts`) so it runs anywhere, while accounts already run on
+Supabase Auth. To make it fully production-ready per the brief:
 
 - **Database:** add PostgreSQL via Prisma/Drizzle on Supabase, Neon or Railway
   (free tier), and replace the functions in `src/lib/data.ts` with queries.
@@ -130,9 +136,9 @@ anywhere. To make it production-ready per the brief:
 ## Notes
 
 - Interactive bits (Likes, Comments) persist in the browser via
-  `localStorage` for the demo; they don't hit a server.
-- The YouTube IDs in the demo data are placeholders — replace
-  `youtubeId` values in `src/lib/data.ts` with real footage.
+  `localStorage`; they don't hit a server.
+- Articles carry no `youtubeId` by default. Add a real `youtubeId` to an
+  article in `src/lib/data.ts` to embed its video footage.
 - A build-time dependency advisory exists for the `postcss` version bundled
   inside Next.js (not user-facing at runtime). For production, move to Next.js
   15/16 and update pages to the async `params`/`searchParams` API.

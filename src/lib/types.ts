@@ -57,6 +57,10 @@ export interface Article {
   /** Photo credit line shown under the article hero image. */
   imageCredit?: string;
   youtubeId?: string;
+  /** Outlets reported on (the story is rewritten in our own words). */
+  source?: string;
+  /** Link to the original report for readers who want the full story. */
+  sourceUrl?: string;
   featured: boolean;
   breaking?: boolean;
   likes: number;
