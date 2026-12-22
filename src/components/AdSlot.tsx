@@ -4,9 +4,10 @@ import { SITE } from "@/lib/data";
 type Size = "leaderboard" | "rectangle" | "inline";
 
 const DIMS: Record<Size, string> = {
-  leaderboard: "h-[100px] sm:h-[120px]",
-  rectangle: "h-[250px]",
-  inline: "h-[120px]",
+  // Shorter on phones so an ad never crowds out the story itself.
+  leaderboard: "h-[90px] sm:h-[120px]",
+  rectangle: "h-[200px] sm:h-[250px]",
+  inline: "h-[100px] sm:h-[120px]",
 };
 
 /**
@@ -22,7 +23,7 @@ export default function AdSlot({
   label?: string;
 }) {
   return (
-    <div className="my-8" role="complementary" aria-label={label}>
+    <div className="my-6 sm:my-8" role="complementary" aria-label={label}>
       <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-ink/40">
         {label}
       </p>

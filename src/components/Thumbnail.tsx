@@ -53,6 +53,8 @@ export default function Thumbnail({
           alt={imageAlt ?? ""}
           fill
           priority={priority}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
           sizes={sizes ?? "(max-width: 768px) 100vw, 400px"}
           className="object-cover"
         />
@@ -92,7 +94,7 @@ export default function Thumbnail({
         </>
       )}
       {youtubeId && (
-        <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 backdrop-blur">
+        <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 backdrop-blur sm:h-14 sm:w-14" aria-hidden>
           <svg viewBox="0 0 24 24" className="ml-1 h-6 w-6 fill-white">
             <path d="M8 5v14l11-7z" />
           </svg>

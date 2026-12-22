@@ -4,7 +4,10 @@ import { CategorySlug } from "@/lib/types";
 
 export default function CategoryBadge({
   category,
-  asLink = true,
+  // Badges almost always render inside a card's <Link>; a nested <a>
+  // inside an <a> is invalid HTML and breaks tap handling, so default
+  // to a plain span and only link when explicitly standalone.
+  asLink = false,
   className = "",
 }: {
   category: CategorySlug;

@@ -9,6 +9,7 @@ import ShareButtons from "@/components/ShareButtons";
 import CommentSection from "@/components/CommentSection";
 import AdSlot from "@/components/AdSlot";
 import { getArticle, getRelated, getAllArticles, getCategory, formatDate, SITE } from "@/lib/data";
+import { absoluteUrl } from "@/lib/seo";
 
 export function generateStaticParams() {
   return getAllArticles().map((a) => ({ slug: a.slug }));
@@ -17,22 +18,32 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const a = getArticle(params.slug);
   if (!a) return { title: "Article not found" };
+  const url = absoluteUrl(`/article/${a.slug}`);
+  const image = a.image ? absoluteUrl(a.image) : undefined;
   return {
     title: a.title,
     description: a.excerpt,
+    alternates: { canonical: url },
     openGraph: {
       title: a.title,
       description: a.excerpt,
+      url,
+      siteName: SITE.name,
+      locale: "en_GH",
       type: "article",
-      images: a.image
-        ? [{ url: a.image, width: 1200, height: 750, alt: a.imageAlt ?? a.title }]
+      publishedTime: a.date,
+      modifiedTime: a.date,
+      section: getCategory(a.category).name,
+      authors: [a.author],
+      images: image
+        ? [{ url: image, width: 1200, height: 750, alt: a.imageAlt ?? a.title }]
         : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: a.title,
       description: a.excerpt,
-      images: a.image ? [a.image] : undefined,
+      images: image ? [image] : undefined,
     },
   };
 }
@@ -42,12 +53,19 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
   if (!article) notFound();
 
   const related = getRelated(article);
+  const category = getCategory(article.category);
 
   const absoluteImage = article.image
     ? article.image.startsWith("http")
       ? article.image
-      : `https://${SITE.domain}${article.image}`
+      : absoluteUrl(article.image)
     : undefined;
+
+  const wordCount = article.body
+    .map((b) => ("text" in b ? b.text : b.items.join(" ")))
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
 
   const articleLd = {
     "@context": "https://schema.org",
@@ -57,45 +75,89 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
     image: absoluteImage ? [absoluteImage] : undefined,
     datePublished: article.date,
     dateModified: article.date,
+    inLanguage: "en-GH",
+    isAccessibleForFree: true,
+    wordCount,
+    articleSection: category.name,
+    keywords: category.name,
     author: { "@type": "Person", name: article.author },
     publisher: {
       "@type": "NewsMediaOrganization",
       "@id": `https://${SITE.domain}/#organization`,
       name: SITE.name,
+      logo: {
+        "@type": "ImageObject",
+        url: `https://${SITE.domain}/icon.png`,
+        width: 512,
+        height: 512,
+      },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://${SITE.domain}/article/${article.slug}`,
+      "@id": absoluteUrl(`/article/${article.slug}`),
     },
-    articleSection: getCategory(article.category).name,
+  };
+
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: absoluteUrl("/"),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: category.name,
+        item: absoluteUrl(`/category/${article.category}`),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: article.title,
+        item: absoluteUrl(`/article/${article.slug}`),
+      },
+    ],
   };
 
   return (
-    <article className="mx-auto max-w-site px-4 py-8">
+    <article className="mx-auto max-w-site px-4 py-6 sm:px-6 sm:py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
       />
-      <nav className="mb-4 text-sm text-ink/50">
-        <Link href="/" className="hover:text-brand">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+      />
+      <nav className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink/50" aria-label="Breadcrumb">
+        <Link href="/" className="flex min-h-11 items-center hover:text-brand">
           Home
-        </Link>{" "}
-        /{" "}
-        <Link href={`/category/${article.category}`} className="hover:text-brand">
-          {article.category}
         </Link>
+        <span aria-hidden>/</span>
+        <Link href={`/category/${article.category}`} className="flex min-h-11 items-center hover:text-brand">
+          {category.name}
+        </Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page" className="line-clamp-1 min-w-0 max-w-[12rem] sm:max-w-none">
+          {article.title}
+        </span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_300px]">
-        <div>
-          <CategoryBadge category={article.category} />
-          <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+      {/* Tablet (md) gets a side-by-side layout too, not just lg+. */}
+      <div className="grid gap-10 md:grid-cols-[1fr_280px] lg:grid-cols-[1fr_300px] xl:gap-12">
+        <div className="min-w-0">
+          <CategoryBadge category={article.category} asLink={false} />
+          <h1 className="mt-3 text-[1.7rem] font-extrabold leading-[1.15] tracking-tight text-ink sm:text-4xl lg:text-[2.6rem]">
             {article.title}
           </h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/60">
             <span className="font-semibold text-ink">{article.author}</span>
             <span aria-hidden>·</span>
-            <span>{formatDate(article.date)}</span>
+            <time dateTime={article.date}>{formatDate(article.date)}</time>
             <span aria-hidden>·</span>
             <span>{article.readMinutes} min read</span>
           </div>
@@ -109,26 +171,29 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
                 image={article.image}
                 imageAlt={article.imageAlt}
                 priority
-                sizes="(max-width: 1024px) 100vw, 900px"
+                sizes="(max-width: 768px) 100vw, 900px"
                 rounded="rounded-2xl"
-                className="min-h-[320px] w-full"
+                className="min-h-[240px] w-full sm:min-h-[360px] lg:min-h-[420px]"
               />
             </div>
             {article.image && (
-              <figcaption className="mt-2 text-xs text-ink/50">
+              <figcaption className="mt-2 text-xs leading-relaxed text-ink/50">
                 {article.imageAlt}
                 {article.imageCredit && <> · Photo: {article.imageCredit}</>}
               </figcaption>
             )}
           </figure>
 
-          {/* YouTube embed */}
+          {/* YouTube embed — lazy + privacy-enhanced so the video doesn't
+              slow the first paint on mobile data. */}
           {article.youtubeId && (
             <div className="mt-6">
               <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
                 <iframe
-                  src={`https://www.youtube.com/embed/${article.youtubeId}`}
+                  src={`https://www.youtube-nocookie.com/embed/${article.youtubeId}`}
                   title={article.title}
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   className="absolute inset-0 h-full w-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -137,8 +202,9 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             </div>
           )}
 
-          {/* Body */}
-          <div className="prose-news mt-6 max-w-none">
+          {/* Body — capped at a comfortable measure so lines never run
+              across a full tablet-width screen. */}
+          <div className="prose-news mt-6 max-w-[72ch]">
             {article.body.map((block, i) => {
               if (block.type === "h2")
                 return <h2 key={i}>{block.text}</h2>;
@@ -172,10 +238,10 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
         </div>
 
         {/* Sidebar */}
-        <aside className="space-y-8">
+        <aside className="min-w-0 space-y-8">
           <AdSlot size="rectangle" />
           <div>
-            <h3 className="mb-4 text-lg font-extrabold text-ink">More from {article.category}</h3>
+            <h2 className="mb-4 text-lg font-extrabold text-ink">More from {category.name}</h2>
             <div className="space-y-5">
               {related.length > 0 ? (
                 related.map((a) => (
@@ -188,15 +254,15 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
           </div>
 
           <div className="rounded-xl bg-mist p-5">
-            <h3 className="text-sm font-bold uppercase tracking-wide text-brand">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-brand">
               About {SITE.name}
-            </h3>
-            <p className="mt-2 text-sm text-ink/70">
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/70">
               {SITE.taglineAlt}. Independent, accountable journalism for Ghana.
             </p>
             <Link
               href="/about"
-              className="mt-3 inline-block text-sm font-semibold text-brand hover:underline"
+              className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline"
             >
               Learn more →
             </Link>
@@ -206,12 +272,12 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
 
       {/* Related grid */}
       {related.length > 0 && (
-        <section className="mt-14">
+        <section className="mt-12 sm:mt-14">
           <div className="rule-red mb-4" />
           <h2 className="mb-5 text-2xl font-extrabold tracking-tight text-ink">
             Related Stories
           </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-6">
             {related.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}

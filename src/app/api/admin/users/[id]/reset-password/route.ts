@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { jsonError, requireAdmin, tempPassword } from "@/lib/supabase/server";
+import { DEFAULT_PASSWORD, jsonError, requireAdmin } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
  * Reset a user's password (administrator only — e.g. forgotten password).
- * Sets a fresh temporary password and forces a change at next login.
- * The temporary password is returned once for the admin to hand over.
+ * Sets the default first-login password (12345678, or an explicit one
+ * if supplied) and forces a change at next login.
  */
 export async function POST(
   request: NextRequest,
@@ -24,7 +24,7 @@ export async function POST(
   }
 
   const generated = !body.password;
-  const password = body.password || tempPassword();
+  const password = body.password || DEFAULT_PASSWORD;
   if (password.length < 8)
     return jsonError("Password must be at least 8 characters.");
 

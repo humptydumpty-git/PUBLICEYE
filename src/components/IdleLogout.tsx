@@ -6,8 +6,8 @@ import { useAuth } from "@/lib/auth";
 
 /**
  * Signs the user out after a period of inactivity (default 5 minutes) with
- * a 60-second warning. Mount this only on the admin / editorial surfaces
- * (Secure Desk) — public reading is never interrupted.
+ * a 60-second warning. Mounted globally for signed-in users (see
+ * IdleSession); anonymous public reading is never interrupted.
  */
 export default function IdleLogout({
   timeoutMs = 5 * 60 * 1000,
@@ -102,7 +102,7 @@ export default function IdleLogout({
         <span className="font-bold text-brand">
           {mm}:{ss}
         </span>{" "}
-        because the Secure Desk has been idle.
+        because you have been idle.
       </p>
       <button
         type="button"

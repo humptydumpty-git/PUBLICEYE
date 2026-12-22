@@ -36,20 +36,24 @@ export default function BreakingTicker() {
 
   return (
     <div
+      role="region"
+      aria-label="Breaking news"
       className="bg-brand text-white"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
     >
-      <div className="mx-auto flex max-w-site items-center gap-3 px-4 py-2">
-        <span className="flex shrink-0 items-center gap-1.5 rounded bg-black/25 px-2 py-0.5 text-xs font-extrabold uppercase tracking-wider">
-          <span className="h-2 w-2 rounded-full bg-white animate-pe-pulse" />
+      <div className="mx-auto flex max-w-site items-center gap-2 px-4 py-1.5 sm:gap-3 sm:px-6 sm:py-2">
+        <span className="flex shrink-0 items-center gap-1.5 rounded bg-black/25 px-2 py-1 text-xs font-extrabold uppercase tracking-wider">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-white animate-pe-pulse" />
           {isBreaking ? "Breaking" : "Latest"}
         </span>
 
         <Link
           key={article.id}
           href={`/article/${article.slug}`}
-          className="animate-pe-fade min-w-0 flex-1 truncate text-sm font-medium hover:underline"
+          className="animate-pe-fade flex min-h-11 min-w-0 flex-1 items-center truncate text-sm font-medium hover:underline sm:text-[15px]"
         >
           {article.title}
         </Link>
@@ -59,20 +63,28 @@ export default function BreakingTicker() {
         </span>
 
         {pool.length > 1 && (
-          <span className="flex shrink-0 items-center gap-1.5">
-            {pool.map((a, i) => (
-              <button
-                key={a.id}
-                type="button"
-                aria-label={`Show headline ${i + 1}`}
-                onClick={() => setIndex(i)}
-                className={`h-2 rounded-full transition-all ${
-                  i === index % pool.length
-                    ? "w-5 bg-white"
-                    : "w-2 bg-white/40 hover:bg-white/70"
-                }`}
-              />
-            ))}
+          <span className="flex shrink-0 items-center gap-0.5">
+            {pool.map((a, i) => {
+              const active = i === index % pool.length;
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  aria-label={`Show headline ${i + 1}`}
+                  aria-pressed={active}
+                  onClick={() => setIndex(i)}
+                  // 44px hit area around the visible dot, so dots are
+                  // tappable on phones.
+                  className="flex h-11 w-8 items-center justify-center"
+                >
+                  <span
+                    className={`rounded-full transition-all ${
+                      active ? "h-2 w-5 bg-white" : "h-2 w-2 bg-white/40 hover:bg-white/70"
+                    }`}
+                  />
+                </button>
+              );
+            })}
           </span>
         )}
       </div>

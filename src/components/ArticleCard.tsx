@@ -17,7 +17,7 @@ export default function ArticleCard({
     return (
       <Link
         href={`/article/${article.slug}`}
-        className={`group flex gap-4 ${className}`}
+        className={`group flex min-h-11 gap-3 sm:gap-4 ${className}`}
       >
         <Thumbnail
           seed={article.imageSeed}
@@ -25,13 +25,13 @@ export default function ArticleCard({
           youtubeId={article.youtubeId}
           image={article.image}
           imageAlt={article.imageAlt}
-          sizes="176px"
+          sizes="(max-width: 640px) 112px, 160px"
           rounded="rounded-lg"
-          className="w-32 shrink-0 sm:w-40"
+          className="w-28 shrink-0 sm:w-40"
         />
-        <div className="min-w-0">
+        <div className="min-w-0 self-center">
           <CategoryBadge category={article.category} />
-          <h3 className="mt-1.5 line-clamp-2 font-bold leading-snug text-ink group-hover:text-brand">
+          <h3 className="mt-1.5 line-clamp-2 text-base font-bold leading-snug text-ink group-hover:text-brand sm:text-lg">
             {article.title}
           </h3>
           <p className="mt-1 text-xs text-ink/50">
@@ -61,11 +61,11 @@ export default function ArticleCard({
           <CategoryBadge category={article.category} />
         </div>
       </div>
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-2 text-lg font-extrabold leading-snug text-ink group-hover:text-brand">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <h3 className="line-clamp-2 text-base font-extrabold leading-snug text-ink group-hover:text-brand sm:text-lg">
           {article.title}
         </h3>
-        <p className="mt-2 line-clamp-3 flex-1 text-sm text-ink/60">
+        <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-ink/60">
           {article.excerpt}
         </p>
         <div className="mt-3 flex items-center justify-between text-xs text-ink/50">

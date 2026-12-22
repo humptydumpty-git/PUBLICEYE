@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Advertise",
   description: `Reach engaged Ghanaian audiences with ${SITE.name}. Ad slots, specs and demo rates.`,
-};
+  path: "/advertise",
+});
 
 const INVENTORY = [
   {
@@ -50,8 +52,10 @@ export default function AdvertisePage() {
       <h2 className="mt-10 text-xl font-extrabold tracking-tight text-ink">
         Available inventory
       </h2>
-      <div className="mt-4 overflow-hidden rounded-xl border border-black/10">
-        <table className="w-full text-left text-sm">
+      {/* The 4-column rate table scrolls sideways on phones instead of
+          squeezing text into unreadable columns. */}
+      <div className="mt-4 overflow-x-auto rounded-xl border border-black/10">
+        <table className="w-full min-w-[560px] text-left text-sm">
           <thead className="bg-mist text-ink/70">
             <tr>
               <th className="px-4 py-3 font-semibold">Placement</th>
@@ -79,24 +83,24 @@ export default function AdvertisePage() {
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2">
-        <div className="rounded-xl border border-black/10 p-6">
+        <div className="rounded-xl border border-black/10 p-5 sm:p-6">
           <h3 className="text-lg font-bold text-ink">Why advertise here</h3>
-          <ul className="mt-3 space-y-2 text-sm text-ink/70">
+          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink/70">
             <li>• Ghana-first, high-intent readership</li>
             <li>• Brand-safe, editorially separated placements</li>
             <li>• No opaque third-party ad tracking by default</li>
             <li>• Flexible weekly and campaign packages</li>
           </ul>
         </div>
-        <div className="rounded-xl bg-ink p-6 text-white">
+        <div className="rounded-xl bg-ink p-5 text-white sm:p-6">
           <h3 className="text-lg font-bold">Book a slot</h3>
-          <p className="mt-2 text-sm text-white/70">
+          <p className="mt-2 text-sm leading-relaxed text-white/70">
             Tell us your campaign goal and we&apos;ll send a media kit and
             availability within one business day.
           </p>
           <a
             href={`mailto:${SITE.email}?subject=Advertising%20enquiry`}
-            className="mt-4 inline-block rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark"
+            className="mt-4 inline-flex min-h-11 items-center rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark"
           >
             Email the team
           </a>

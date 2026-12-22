@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
 import { CATEGORIES, SITE } from "@/lib/data";
 import { roleLabel, useAuth } from "@/lib/auth";
@@ -12,14 +12,14 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  if (loading) return <span className="h-9 w-20 animate-pulse rounded-md bg-mist" />;
+  if (loading) return <span className="h-11 w-20 animate-pulse rounded-md bg-mist" />;
 
   if (!user) {
     return (
       <Link
         href="/login"
         onClick={onNavigate}
-        className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+        className="flex min-h-11 items-center rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark sm:px-4"
       >
         Sign in
       </Link>
@@ -37,19 +37,30 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
     router.refresh();
   }
 
+  // The menu is a real popup: close it with Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   const itemCls =
-    "block px-4 py-2.5 text-sm font-medium text-ink/80 hover:bg-mist hover:text-brand";
+    "block px-4 py-3 text-sm font-medium text-ink/80 hover:bg-mist hover:text-brand";
 
   return (
     <div className="relative">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full border border-black/10 bg-white py-1 pl-1 pr-3 text-sm font-semibold text-ink hover:border-brand"
+        className="flex min-h-11 items-center gap-2 rounded-full border border-black/10 bg-white py-1 pl-1 pr-3 text-sm font-semibold text-ink hover:border-brand"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls="account-menu"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-xs font-extrabold text-white">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-extrabold text-white">
           {initial}
         </span>
         <span className="hidden max-w-28 truncate sm:block">{label}</span>
@@ -64,7 +75,11 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
             className="fixed inset-0 z-40 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl border border-black/10 bg-white py-1 shadow-lift">
+          <div
+            id="account-menu"
+            role="menu"
+            className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-xl border border-black/10 bg-white py-1 shadow-lift"
+          >
             <div className="border-b border-black/5 px-4 py-3">
               <p className="truncate text-sm font-bold text-ink">{label}</p>
               <p className="truncate text-xs text-ink/50">
@@ -86,7 +101,7 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
             <button
               type="button"
               onClick={handleSignOut}
-              className="block w-full px-4 py-2.5 text-left text-sm font-medium text-ink/80 hover:bg-red-50 hover:text-brand"
+              className="block w-full px-4 py-3 text-left text-sm font-medium text-ink/80 hover:bg-red-50 hover:text-brand"
             >
               Sign out
             </button>
@@ -97,11 +112,17 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+const SEARCH_INPUT =
+  "w-full rounded-l-md border border-black/10 bg-mist px-3 py-2.5 text-base outline-none focus:border-brand sm:text-sm";
+const SEARCH_BUTTON =
+  "flex min-h-11 shrink-0 items-center rounded-r-md bg-brand px-3.5 text-sm font-semibold text-white hover:bg-brand-dark sm:px-4";
+
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [today, setToday] = useState("");
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setToday(
@@ -115,53 +136,87 @@ export default function Navbar() {
     );
   }, []);
 
+  // Close the mobile menu with Escape / when tapping outside it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [open]);
+
+  // Close the menu whenever the route changes.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  // Nav (curated) for the horizontal bar; ALL categories for the phone menu
+  // so Health / Education / Technology / Crime & Justice are reachable too.
   const navItems = [
     { label: "Home", href: "/" },
-    ...CATEGORIES.map((c) => ({
+    ...CATEGORIES.filter((c) => c.nav).map((c) => ({
       label: c.name,
       href: `/category/${c.slug}`,
     })),
     { label: "▶ Watch", href: "/#public-eye-tv" },
   ];
+  const mobileItems = [
+    { label: "Home", href: "/" },
+    ...CATEGORIES.map((c) => ({ label: c.name, href: `/category/${c.slug}` })),
+    { label: "▶ Watch", href: "/#public-eye-tv" },
+  ];
+
+  const isActive = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : href.startsWith("/category") && pathname.startsWith(href);
 
   return (
     <>
       {/* Date / utility bar (MyJoyOnline-style newspaper masthead strip) */}
       <div className="bg-ink text-white">
-        <div className="mx-auto flex max-w-site items-center justify-between gap-4 px-4 py-1.5 text-xs">
+        <div className="mx-auto flex max-w-site items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6">
           <span className="truncate font-medium text-white/80">
             {today ? `${today} · Accra, Ghana` : SITE.tagline}
           </span>
           <span className="hidden shrink-0 font-semibold tracking-wide text-brand-light sm:block">
             {SITE.tagline}
           </span>
-          <span className="hidden shrink-0 text-white/60 md:block">
+          <span className="hidden shrink-0 text-white/60 lg:block">
             {SITE.domain}
           </span>
         </div>
       </div>
 
       <header className="sticky top-0 z-50 bg-white/95 shadow-sm backdrop-blur">
-        {/* Masthead row */}
-        <div className="mx-auto flex max-w-site items-center justify-between gap-3 px-4 py-3">
+        {/* Masthead row — logo shrinks on phones so it never overflows. */}
+        <div className="mx-auto flex max-w-site items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
           <Link href="/" aria-label={`${SITE.name} — home`} className="shrink-0">
-            <Logo width={180} />
+            <Logo width={180} withLink={false} className="w-36 sm:w-[180px]" />
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <form action="/search" method="get" className="hidden items-center md:flex">
+          <div className="flex items-center gap-1.5 sm:gap-3">
+            <form action="/search" method="get" className="hidden items-center sm:flex">
               <input
                 type="search"
                 name="q"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search news…"
-                className="w-36 rounded-l-md border border-black/10 bg-mist px-3 py-2 text-sm outline-none focus:border-brand lg:w-44"
+                aria-label="Search news"
+                className={`${SEARCH_INPUT} w-32 sm:w-36 lg:w-44`}
               />
-              <button
-                type="submit"
-                className="rounded-r-md bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
-              >
+              <button type="submit" className={SEARCH_BUTTON}>
                 Go
               </button>
             </form>
@@ -171,76 +226,80 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="rounded-md p-2 text-ink lg:hidden"
-              aria-label="Toggle menu"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-md p-2.5 text-ink md:hidden"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
             >
-              <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden>
                 {open ? (
-                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" />
+                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
                 ) : (
-                  <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" />
+                  <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
                 )}
               </svg>
             </button>
           </div>
         </div>
 
-        {/* Section navigation bar (CDR-style clarity, horizontal scroll) */}
-        <nav className="hidden bg-ink lg:block" aria-label="Sections">
-          <div className="no-scrollbar mx-auto flex max-w-site items-center gap-1 overflow-x-auto px-4">
-            {navItems.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : item.href.startsWith("/category") &&
-                    pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`whitespace-nowrap border-b-[3px] px-3 py-2.5 text-sm font-semibold transition-colors ${
-                    active
-                      ? "border-brand text-white"
-                      : "border-transparent text-white/75 hover:border-brand-light hover:text-white"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+        {/* Section navigation bar — visible from tablet up; horizontally
+            scrollable so all sections stay reachable without a wrap. */}
+        <nav className="hidden bg-ink md:block" aria-label="Sections">
+          <div className="no-scrollbar mx-auto flex max-w-site items-center gap-1 overflow-x-auto px-4 sm:px-6">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={`flex min-h-11 items-center whitespace-nowrap border-b-[3px] px-3 text-sm font-semibold transition-colors ${
+                  isActive(item.href)
+                    ? "border-brand text-white"
+                    : "border-transparent text-white/75 hover:border-brand-light hover:text-white"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
         </nav>
 
-        {/* Mobile menu */}
+        {/* Phone menu — every section, large tap targets, scrollable. */}
         {open && (
-          <nav className="border-t border-black/5 bg-white px-4 py-2 lg:hidden" aria-label="Mobile sections">
-            <div className="flex flex-col">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="border-b border-black/5 py-2.5 text-sm font-semibold text-ink/80 hover:text-brand"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <form action="/search" method="get" className="flex py-3">
-                <input
-                  type="search"
-                  name="q"
-                  placeholder="Search news…"
-                  className="w-full rounded-l-md border border-black/10 bg-mist px-3 py-2 text-sm outline-none focus:border-brand"
-                />
-                <button
-                  type="submit"
-                  className="rounded-r-md bg-brand px-4 text-sm font-semibold text-white"
-                >
-                  Go
-                </button>
-              </form>
-            </div>
-          </nav>
+          <div ref={menuRef} className="md:hidden">
+            <nav
+              id="mobile-menu"
+              aria-label="Mobile sections"
+              className="max-h-[calc(100dvh-8rem)] overflow-y-auto border-t border-black/5 bg-white px-4 py-2 shadow-lift"
+            >
+              <div className="flex flex-col">
+                {mobileItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={`flex min-h-11 items-center border-b border-black/5 py-2.5 text-[15px] font-semibold ${
+                      isActive(item.href) ? "text-brand" : "text-ink/80 hover:text-brand"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <form action="/search" method="get" className="flex py-3">
+                  <input
+                    type="search"
+                    name="q"
+                    placeholder="Search news…"
+                    aria-label="Search news"
+                    className={SEARCH_INPUT}
+                  />
+                  <button type="submit" className={SEARCH_BUTTON}>
+                    Go
+                  </button>
+                </form>
+              </div>
+            </nav>
+          </div>
         )}
       </header>
     </>

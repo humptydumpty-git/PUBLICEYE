@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import {
   jsonError,
   requireAdmin,
-  tempPassword,
+  DEFAULT_PASSWORD,
   type PeRole,
 } from "@/lib/supabase/server";
 
@@ -26,9 +26,10 @@ export async function GET(request: Request) {
 
 /**
  * Create an account (administrator only — the sole power to create users).
- * A temporary password is generated (or accepted from the admin) and the
- * account is flagged must_change_password so the user is forced to set a
- * new password at first login.
+ * The account gets the default first-login password (12345678, or an
+ * explicit password if the admin supplies one) and is flagged
+ * must_change_password so the user is forced to set a new password
+ * before accessing anything else.
  */
 export async function POST(request: Request) {
   const guard = await requireAdmin(request);
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
   if (!ROLES.includes(role)) return jsonError("Invalid role.");
 
   const generated = !body.password;
-  const password = body.password || tempPassword();
+  const password = body.password || DEFAULT_PASSWORD;
   if (password.length < 8)
     return jsonError("Password must be at least 8 characters.");
 

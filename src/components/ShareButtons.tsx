@@ -48,7 +48,8 @@ export default function ShareButtons({ title, slug }: { title: string; slug: str
           href={l.href}
           target="_blank"
           rel="noopener noreferrer"
-          className={`rounded-full ${l.color} px-3 py-1.5 text-xs font-bold text-white hover:opacity-90`}
+          aria-label={`Share on ${l.label}`}
+          className={`flex min-h-11 items-center rounded-full ${l.color} px-4 text-sm font-bold text-white hover:opacity-90`}
         >
           {l.label}
         </a>
@@ -56,7 +57,7 @@ export default function ShareButtons({ title, slug }: { title: string; slug: str
       <button
         type="button"
         onClick={copy}
-        className="rounded-full border border-black/15 bg-white px-3 py-1.5 text-xs font-bold text-ink hover:border-brand hover:text-brand"
+        className="flex min-h-11 items-center rounded-full border border-black/15 bg-white px-4 text-sm font-bold text-ink hover:border-brand hover:text-brand"
       >
         {copied ? "Copied!" : "Copy link"}
       </button>

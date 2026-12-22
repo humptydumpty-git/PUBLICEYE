@@ -74,21 +74,24 @@ npm run start    # serves the optimized build on :3000
 - **Roles:** `admin` (full control), `editor` (Secure Desk access), `user`
   (site account) — stored in `public.pe_users` (Postgres + RLS), identity in
   Supabase Auth.
-- **Create users:** Secure Desk → **Users** tab (admin only). A temporary
-  password is generated, shown once to copy, and the account is flagged
-  `must_change_password`.
+- **Create users:** Secure Desk → **Users** tab (admin only). New accounts
+  get the default first-login password `12345678`, are flagged
+  `must_change_password`, and must set their own password before accessing
+  anything. The admin can also change roles, **suspend / unsuspend**
+  accounts, **reset passwords** (back to `12345678`, forced change) and
+  **delete** accounts (never themselves or the last active administrator).
 - **First login:** flagged users are funnelled to `/change-password` until
-  they set their own password.
+  they set their own password — no other page is reachable until then.
 - **Change own password:** header account menu → *Change password*, or the
-  `/account` page.
-- **Reset a forgotten password:** Secure Desk → Users → *Reset password*
-  (admin only) — sets a new temporary password and forces a change at next
-  login.
-- **Idle logout:** the Secure Desk signs staff out after **5 minutes** of
-  inactivity (with a 60-second warning).
-- **First administrator:** seeded as `admin@thepubliceyemedia.com` (forced
-  password change at first login). A token-guarded `/setup` page exists as a
-  bootstrap fallback only while no admin exists.
+  `/account` page. The current password is required and verified
+  server-side (`POST /api/me/change-password`) — editors and users can
+  change their own passwords, admins reset others'.
+- **Idle logout:** every signed-in session (admin, editor and user) signs
+  out after **5 minutes** of inactivity, with a 60-second warning. The
+  Secure Desk, `/account` and `/change-password` all demand a login.
+- **First administrator:** `admin@thepubliceyemedia.com` with default
+  password `12345678` (forced change at first login). A token-guarded
+  `/setup` page exists as a bootstrap fallback only while no admin exists.
 - **Env vars:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY` (server-only), `PE_SETUP_TOKEN` — see
   `.env.example`. Set them in Vercel for production.
@@ -115,9 +118,9 @@ anywhere. To make it production-ready per the brief:
 - **Database:** add PostgreSQL via Prisma/Drizzle on Supabase, Neon or Railway
   (free tier), and replace the functions in `src/lib/data.ts` with queries.
 - **Auth:** ✅ done — Supabase Auth with admin/editor/user roles, forced
-  first-login password change, admin-managed accounts + resets, and 5-minute
-  idle logout on the Secure Desk. NextAuth/cookie sessions can replace the
-  client session later if stricter server-side enforcement is needed.
+  first-login password change (default `12345678`), admin-managed accounts
+  (create / role / suspend / reset / delete), self-service password changes
+  with current-password verification, and global 5-minute idle logout.
 - **Media:** use Cloudinary (or similar) for image optimization; YouTube stays
   as direct embeds.
 - **Deploy:** Vercel for the frontend + managed Postgres.

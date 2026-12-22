@@ -11,7 +11,6 @@ import {
 } from "@/lib/data";
 import { CategorySlug } from "@/lib/types";
 import { roleLabel, useAuth } from "@/lib/auth";
-import IdleLogout from "@/components/IdleLogout";
 import UsersManager from "@/components/UsersManager";
 
 function Stat({ label, value }: { label: string; value: number | string }) {
@@ -82,7 +81,6 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-[80vh] bg-mist">
-      <IdleLogout />
       <div className="border-b border-black/10 bg-ink text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
@@ -191,8 +189,8 @@ export default function AdminPage() {
                   + New Post
                 </button>
               </div>
-              <div className="overflow-hidden rounded-xl border border-black/10 bg-white">
-                <table className="w-full text-sm">
+              <div className="overflow-x-auto rounded-xl border border-black/10 bg-white">
+                <table className="w-full min-w-[560px] text-sm">
                   <thead className="bg-mist text-left text-ink/60">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Title</th>
