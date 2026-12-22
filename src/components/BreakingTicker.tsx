@@ -2,17 +2,23 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getAllArticles, getBreaking } from "@/lib/data";
+import type { Article } from "@/lib/types";
 import RelativeTime from "./RelativeTime";
 
 /**
  * Breaking-news strip (MyJoyOnline-style editorial capture): cycles
  * breaking headlines one at a time with a live pulse, pausing on hover.
  * Falls back to the freshest headlines when nothing is marked breaking.
+ * Articles are supplied by the server wrapper (BreakingTickerServer)
+ * so this client component stays free of data-layer imports.
  */
-export default function BreakingTicker() {
-  const breaking = getBreaking();
-  const latest = getAllArticles().slice(0, 4);
+export default function BreakingTicker({
+  breaking,
+  latest,
+}: {
+  breaking: Article[];
+  latest: Article[];
+}) {
   const pool = [
     ...breaking,
     ...latest.filter((a) => !breaking.some((b) => b.slug === a.slug)),

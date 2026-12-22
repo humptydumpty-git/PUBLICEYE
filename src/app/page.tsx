@@ -6,16 +6,24 @@ import ArticleCard from "@/components/ArticleCard";
 import RelativeTime from "@/components/RelativeTime";
 import NewsletterForm from "@/components/NewsletterForm";
 import AdSlot from "@/components/AdSlot";
-import { CATEGORIES, SITE, getFeatured, getAllArticles, getArticlesByCategory, getTrending } from "@/lib/data";
+import { CATEGORIES, SITE } from "@/lib/data";
+import { getFeatured, getAllArticles, getArticlesByCategory, getTrending } from "@/lib/news";
 import { absoluteUrl } from "@/lib/seo";
 
-export default function HomePage() {
-  const all = getAllArticles();
-  const featured = getFeatured();
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const all = await getAllArticles();
+  const featured = await getFeatured();
   const hero = featured[0] ?? all[0];
   const latest = all.filter((a) => a.slug !== hero?.slug).slice(0, 6);
-  const trending = getTrending(5);
+  const trending = await getTrending(5);
   const videos = all.filter((a) => a.youtubeId);
+  const byCategory = new Map(
+    await Promise.all(
+      CATEGORIES.map(async (c) => [c.slug, await getArticlesByCategory(c.slug)] as const)
+    )
+  );
 
   // ItemList structured data: helps search engines understand the lead
   // stories on the homepage without changing the visible layout.
@@ -229,7 +237,7 @@ export default function HomePage() {
 
       {/* PER-SECTION MODULES — CDR-style "More from X" blocks */}
       {CATEGORIES.map((cat, idx) => {
-        const items = getArticlesByCategory(cat.slug)
+        const items = (byCategory.get(cat.slug) ?? [])
           .filter((a) => a.slug !== hero?.slug)
           .slice(0, 4);
         if (items.length === 0) return null;

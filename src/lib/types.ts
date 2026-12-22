@@ -57,6 +57,8 @@ export interface Article {
   /** Photo credit line shown under the article hero image. */
   imageCredit?: string;
   youtubeId?: string;
+  /** Row id of a pe_articles record (present when read from the database). */
+  dbId?: string;
   /** Outlets reported on (the story is rewritten in our own words). */
   source?: string;
   /** Link to the original report for readers who want the full story. */
@@ -65,4 +67,29 @@ export interface Article {
   breaking?: boolean;
   likes: number;
   comments: Comment[];
+}
+
+/** A pe_articles row as returned by the staff APIs (includes drafts). */
+export interface StaffArticle {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  body: Article["body"];
+  category: CategorySlug;
+  author: string;
+  published_at: string;
+  read_minutes: number;
+  image_seed: string;
+  image: string | null;
+  image_alt: string | null;
+  image_credit: string | null;
+  youtube_id: string | null;
+  featured: boolean;
+  breaking: boolean;
+  status: "draft" | "published";
+  source: string | null;
+  source_url: string | null;
+  created_at: string;
+  updated_at: string;
 }

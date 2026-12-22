@@ -2,9 +2,12 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ArticleCard from "@/components/ArticleCard";
 import AdSlot from "@/components/AdSlot";
-import { CATEGORIES, getArticlesByCategory, getCategory } from "@/lib/data";
+import { CATEGORIES, getCategory } from "@/lib/data";
+import { getArticlesByCategory } from "@/lib/news";
 import { CategorySlug } from "@/lib/types";
 import { pageMetadata, absoluteUrl } from "@/lib/seo";
+
+export const revalidate = 60;
 
 const VALID = new Set(CATEGORIES.map((c) => c.slug));
 
@@ -22,10 +25,10 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   });
 }
 
-export default function CategoryPage({ params }: { params: { slug: string } }) {
+export default async function CategoryPage({ params }: { params: { slug: string } }) {
   if (!VALID.has(params.slug as CategorySlug)) notFound();
   const cat = getCategory(params.slug as CategorySlug);
-  const articles = getArticlesByCategory(cat.slug);
+  const articles = await getArticlesByCategory(cat.slug);
 
   const collectionLd = {
     "@context": "https://schema.org",

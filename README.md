@@ -61,10 +61,15 @@ npm run start    # serves the optimized build on :3000
   — defined in `tailwind.config.ts`.
 - Tagline: **"Watching What Matters"** / **"The Public's Eye on Ghana"**.
 
-**News content**
-- 14 real articles in `src/lib/data.ts` (December 2026), each attributed to
-  its source outlet with a link to the original report (`source` /
-  `sourceUrl` on the `Article` type).
+**News content & publishing**
+- Articles live in the Supabase `public.pe_articles` table (Row Level
+  Security: anyone can read *published* rows; staff can read drafts and
+  write). The public site reads through `src/lib/news.ts`, which falls back
+  to the bundled articles in `src/lib/data.ts` when Supabase is unavailable.
+- Staff publish from the Secure Desk → **Posts** tab (admins and editors):
+  create, edit, delete, draft/publish, featured/breaking flags, and a block
+  editor (paragraph / heading / quote / list). Writes go through
+  `/api/staff/articles` (staff-session verified, service-role writes).
 - Featured images are local illustrative photos in `public/images/`; swap for
   rights-cleared newsroom photos / Cloudinary later. The `Thumbnail`
   component still generates branded placeholder art when an article has no
@@ -117,12 +122,12 @@ on login/comments, and regular backups (see the design doc's Security section).
 
 ## From prototype to production
 
-This build is intentionally backend-free for news content (in-memory data in
-`src/lib/data.ts`) so it runs anywhere, while accounts already run on
-Supabase Auth. To make it fully production-ready per the brief:
+Accounts and article publishing already run on Supabase. Remaining
+production work per the brief:
 
-- **Database:** add PostgreSQL via Prisma/Drizzle on Supabase, Neon or Railway
-  (free tier), and replace the functions in `src/lib/data.ts` with queries.
+- **Database:** ✅ done for articles (`pe_articles` + RLS) and users
+  (`pe_users`). Comments and likes are still browser-local — move them to
+  Supabase next.
 - **Auth:** ✅ done — Supabase Auth with admin/editor/user roles, forced
   first-login password change (default `12345678`), admin-managed accounts
   (create / role / suspend / reset / delete), self-service password changes
