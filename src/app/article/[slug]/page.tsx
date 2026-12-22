@@ -184,6 +184,16 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             )}
           </figure>
 
+          {article.source && article.sourceUrl && (
+            <p className="mt-4 rounded-xl border border-ink/10 bg-ink/[0.03] px-4 py-3 text-sm leading-relaxed text-ink/70">
+              Reported by the Public Eye Desk based on{" "}
+              <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand">
+                {article.source}
+              </a>
+              . Read the original story.
+            </p>
+          )}
+
           {/* YouTube embed — lazy + privacy-enhanced so the video doesn't
               slow the first paint on mobile data. */}
           {article.youtubeId && (

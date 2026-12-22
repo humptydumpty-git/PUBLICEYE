@@ -110,7 +110,7 @@ export default function HomePage() {
         <span className="text-xs font-extrabold uppercase tracking-wider text-brand">
           🔥 Trending
         </span>
-        {["2027 Budget", "Black Stars", "Cedi", "Free SHS", "5G", "Korle Bu", "Accra Transport"].map((t) => (
+        {["2027 Budget", "Black Stars", "Cedi", "5G", "Korle Bu", "Accra-Kumasi", "WASSCE"].map((t) => (
           <Link
             key={t}
             href={`/search?q=${encodeURIComponent(t)}`}

@@ -91,7 +91,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-site flex-col items-center justify-between gap-1 px-4 py-4 text-xs text-white/50 sm:flex-row sm:px-6">
           <span>
-            © {new Date().getFullYear()} {SITE.name}. Prototype demo.
+            © {new Date().getFullYear()} {SITE.name}
           </span>
           <span>thepubliceyemedia.com</span>
         </div>
