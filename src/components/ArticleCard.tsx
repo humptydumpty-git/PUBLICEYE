@@ -45,7 +45,7 @@ export default function ArticleCard({
   return (
     <Link
       href={`/article/${article.slug}`}
-      className={`group flex flex-col overflow-hidden rounded-xl bg-white shadow-card transition-shadow hover:shadow-lift ${className}`}
+      className={`group flex flex-col overflow-hidden rounded-xl border border-black/5 bg-white ${className}`}
     >
       <div className="relative">
         <Thumbnail

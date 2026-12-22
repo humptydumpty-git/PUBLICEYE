@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
-      <div className="rule-red mb-4" />
+      <div className="rule-gold mb-4" />
       <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
         About {SITE.name}
       </h1>

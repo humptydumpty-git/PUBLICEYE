@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import BreakingTickerServer from "@/components/BreakingTickerServer";
 import IdleSession from "@/components/IdleSession";
 import { SITE } from "@/lib/data";
 import { AuthProvider } from "@/lib/auth";
@@ -123,7 +122,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-white font-sans text-ink antialiased">
+      <body className="min-h-screen bg-paper font-sans text-ink antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd) }}
@@ -137,7 +136,6 @@ export default function RootLayout({
         <AuthProvider>
           <IdleSession />
           <Navbar />
-          <BreakingTickerServer />
           <main id="main-content">{children}</main>
           <Footer />
         </AuthProvider>

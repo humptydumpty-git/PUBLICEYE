@@ -8,8 +8,9 @@
 @tailwind utilities;
 
 :root {
-  --brand: #e30613;
-  --ink: #111111;
+  --brand: #a61919;
+  --ink: #1c1a17;
+  --gold: #c8a24b;
 }
 
 html {
@@ -21,7 +22,7 @@ html {
 }
 
 body {
-  background-color: #ffffff;
+  background-color: #faf8f5;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -46,9 +47,10 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-/* Thin red rule used above section headers */
-.rule-red {
-  border-top: 3px solid var(--brand);
+/* Thin gold rule used above section headers — quieter than the old
+   red rule, keeps sections visually separated without shouting. */
+.rule-gold {
+  border-top: 2px solid var(--gold);
 }
 
 /* Hide scrollbar for the horizontal ticker track */

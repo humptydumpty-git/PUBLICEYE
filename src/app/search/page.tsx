@@ -21,7 +21,7 @@ export default async function SearchPage({
 
   return (
     <div className="mx-auto max-w-site px-4 py-6 sm:px-6 sm:py-8">
-      <div className="rule-red mb-4" />
+      <div className="rule-gold mb-4" />
       <h1 className="text-3xl font-extrabold tracking-tight text-ink">
         Search
       </h1>

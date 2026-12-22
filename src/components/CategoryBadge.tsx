@@ -17,7 +17,7 @@ export default function CategoryBadge({
   const cat = getCategory(category);
   const badge = (
     <span
-      className={`inline-block bg-brand px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white ${className}`}
+      className={`inline-block bg-gold px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-ink ${className}`}
     >
       {cat.name}
     </span>
