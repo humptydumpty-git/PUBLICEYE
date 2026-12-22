@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
         // also marked noindex in its metadata; /api/* is never indexable.
         disallow: [
           "/api/",
-          "/login",
+          "/pe-access",
           "/account",
           "/change-password",
           "/setup",

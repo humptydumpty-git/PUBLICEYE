@@ -14,6 +14,6 @@ export default function IdleSession() {
   const { user, loading } = useAuth();
   const pathname = usePathname();
   if (loading || !user) return null;
-  if (pathname === "/login") return null;
+  if (pathname === "/pe-access") return null;
   return <IdleLogout />;
 }

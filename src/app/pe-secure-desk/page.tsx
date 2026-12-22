@@ -31,11 +31,11 @@ export default function AdminPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Real authentication gate: signed-in staff only (admin/editor).
-  // Reader accounts are denied; signed-out visitors go to /login.
+  // Reader accounts are denied; signed-out visitors go to /pe-access.
   const isAdmin = profile?.role === "admin";
   useEffect(() => {
     if (!loading && !user) {
-      router.replace(`/login?next=${encodeURIComponent(SITE.adminPath)}`);
+      router.replace(`/pe-access?next=${encodeURIComponent(SITE.adminPath)}`);
     }
   }, [loading, user, router]);
 
@@ -149,7 +149,7 @@ export default function AdminPage() {
               Change password
             </Link>
             <button
-              onClick={async () => { await signOut(); router.replace("/login"); router.refresh(); }}
+              onClick={async () => { await signOut(); router.replace("/"); router.refresh(); }}
               className="text-xs font-semibold text-white/70 hover:text-white"
             >
               Sign out

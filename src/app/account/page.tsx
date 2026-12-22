@@ -11,7 +11,7 @@ export default function AccountPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/login?next=%2Faccount");
+    if (!loading && !user) router.replace("/pe-access?next=%2Faccount");
   }, [loading, user, router]);
 
   if (loading || !user) {
@@ -80,7 +80,7 @@ export default function AccountPage() {
               type="button"
               onClick={async () => {
                 await signOut();
-                router.replace("/login");
+                router.replace("/");
                 router.refresh();
               }}
               className="rounded-md border border-black/10 px-4 py-3 text-sm font-semibold text-ink/80 hover:bg-red-50 hover:text-brand"
