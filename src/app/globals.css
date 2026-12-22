@@ -67,3 +67,16 @@ textarea:focus-visible {
   margin-bottom: 1.15rem;
   line-height: 1.85;
 }
+
+/* Headline rotator + live dot (breaking ticker) */
+@keyframes pe-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-pe-fade { animation: pe-fade 0.45s ease both; }
+
+@keyframes pe-pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.animate-pe-pulse { animation: pe-pulse-dot 1.2s ease-in-out infinite; }

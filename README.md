@@ -47,8 +47,9 @@ npm run start    # serves the optimized build on :3000
 
 **Secret admin area**
 - `/pe-secure-desk` — Non-obvious admin path (never `/admin` or `/wp-admin`).
-  Login gate (demo creds pre-filled) → Dashboard with quick stats, Posts
-  manager, Categories manager, Comment moderation, and a "New Post" editor.
+  Real authentication required (see Accounts below) → Dashboard with quick
+  stats, Posts manager, Categories manager, Comment moderation, a
+  "New Post" editor, and an admin-only **Users** tab.
 
 **Branding**
 - Logo recreated from the brief as scalable inline **SVG**
@@ -65,6 +66,32 @@ npm run start    # serves the optimized build on :3000
   depends on external image hosts — swap for real photos / Cloudinary later.
 
 ---
+
+## Accounts, roles & authentication (Supabase Auth)
+
+- **Sign-in:** `/login` for everyone — site users, editors and administrators.
+  There is **no public registration**; the administrator creates every account.
+- **Roles:** `admin` (full control), `editor` (Secure Desk access), `user`
+  (site account) — stored in `public.pe_users` (Postgres + RLS), identity in
+  Supabase Auth.
+- **Create users:** Secure Desk → **Users** tab (admin only). A temporary
+  password is generated, shown once to copy, and the account is flagged
+  `must_change_password`.
+- **First login:** flagged users are funnelled to `/change-password` until
+  they set their own password.
+- **Change own password:** header account menu → *Change password*, or the
+  `/account` page.
+- **Reset a forgotten password:** Secure Desk → Users → *Reset password*
+  (admin only) — sets a new temporary password and forces a change at next
+  login.
+- **Idle logout:** the Secure Desk signs staff out after **5 minutes** of
+  inactivity (with a 60-second warning).
+- **First administrator:** seeded as `admin@thepubliceyemedia.com` (forced
+  password change at first login). A token-guarded `/setup` page exists as a
+  bootstrap fallback only while no admin exists.
+- **Env vars:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY` (server-only), `PE_SETUP_TOKEN` — see
+  `.env.example`. Set them in Vercel for production.
 
 ## Changing the secret admin path
 
@@ -87,9 +114,10 @@ anywhere. To make it production-ready per the brief:
 
 - **Database:** add PostgreSQL via Prisma/Drizzle on Supabase, Neon or Railway
   (free tier), and replace the functions in `src/lib/data.ts` with queries.
-- **Auth:** replace the demo login with hashed passwords + session protection
-  (NextAuth or session cookies), role-based access (Administrator / Chief
-  Editor / Editor).
+- **Auth:** ✅ done — Supabase Auth with admin/editor/user roles, forced
+  first-login password change, admin-managed accounts + resets, and 5-minute
+  idle logout on the Secure Desk. NextAuth/cookie sessions can replace the
+  client session later if stricter server-side enforcement is needed.
 - **Media:** use Cloudinary (or similar) for image optimization; YouTube stays
   as direct embeds.
 - **Deploy:** Vercel for the frontend + managed Postgres.
