@@ -114,8 +114,9 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* TRENDING TOPICS — 44px-tall chips, wrapping freely on phones. */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      {/* TRENDING TOPICS — desktop only; phones/tablets go straight to
+          the news so the page doesn't feel crowded. */}
+      <div className="mt-6 hidden flex-wrap items-center gap-2 lg:flex">
         <span className="text-xs font-extrabold uppercase tracking-wider text-brand">
           🔥 Trending
         </span>
