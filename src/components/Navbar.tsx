@@ -116,6 +116,7 @@ export default function Navbar() {
   const [search, setSearch] = useState("");
   const [today, setToday] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setToday(
@@ -136,7 +137,14 @@ export default function Navbar() {
       if (e.key === "Escape") setOpen(false);
     };
     const onClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      // The toggle button itself is outside the panel: exempt it, or its
+      // mousedown closes the menu and the following click re-opens it.
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(e.target as Node) &&
+        toggleRef.current &&
+        !toggleRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
@@ -193,9 +201,9 @@ export default function Navbar() {
 
       <header className="sticky top-0 z-50 bg-white/95 shadow-sm backdrop-blur">
         {/* Masthead row — logo shrinks on phones so it never overflows. */}
-        <div className="mx-auto flex max-w-site items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+        <div className="mx-auto flex max-w-site items-center justify-between gap-2 px-4 py-1.5 sm:gap-3 sm:px-6 sm:py-2">
           <Link href="/" aria-label={`${SITE.name} — home`} className="shrink-0">
-            <Logo width={180} withLink={false} className="w-36 sm:w-[180px]" />
+            <Logo width={180} withLink={false} className="w-28 sm:w-36" />
           </Link>
 
           <div className="flex items-center gap-1.5 sm:gap-3">
@@ -217,6 +225,7 @@ export default function Navbar() {
             <AccountMenu />
 
             <button
+              ref={toggleRef}
               type="button"
               onClick={() => setOpen((v) => !v)}
               className="flex min-h-11 min-w-11 items-center justify-center rounded-md p-2.5 text-ink md:hidden"
