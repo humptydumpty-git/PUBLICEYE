@@ -145,8 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loading || !profile) return;
     if (!profile.must_change_password) return;
-    const allowed =
-      pathname.startsWith("/change-password") || pathname === "/login";
+    const allowed = pathname.startsWith("/change-password");
     if (!allowed) {
       router.replace(
         `/change-password?next=${encodeURIComponent(pathname)}`

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminClient, jsonError } from "@/lib/supabase/server";
+import { DEFAULT_PASSWORD, adminClient, jsonError } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   }
 
   const email = (body.email || "").trim().toLowerCase();
-  const password = body.password || "";
+  const password = body.password || DEFAULT_PASSWORD;
   if (!email.includes("@")) return jsonError("A valid email is required.");
   if (password.length < 8)
     return jsonError("Password must be at least 8 characters.");

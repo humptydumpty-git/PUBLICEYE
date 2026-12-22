@@ -54,13 +54,13 @@ export default function LoginPage() {
   }
 
   const inputCls =
-    "w-full rounded-md border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand";
+    "min-h-11 w-full rounded-md border border-black/10 bg-white px-3 py-2.5 text-base outline-none focus:border-brand sm:text-sm";
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-mist px-4 py-10">
+    <div className="flex min-h-[70dvh] items-center justify-center bg-mist px-4 py-10">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-8 shadow-card"
+        className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-6 shadow-card sm:p-8"
       >
         <div className="mb-6 flex items-center gap-2">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg text-white">
@@ -68,7 +68,7 @@ export default function LoginPage() {
           </span>
           <div>
             <p className="text-sm font-extrabold text-ink">{SITE.name}</p>
-            <p className="text-xs text-ink/50">Account sign-in</p>
+            <p className="text-xs text-ink/50">Account sign-in — new accounts use default password 12345678</p>
           </div>
         </div>
 
@@ -120,7 +120,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-5 w-full rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+          className="mt-5 flex min-h-11 w-full items-center justify-center rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>

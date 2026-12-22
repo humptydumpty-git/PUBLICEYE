@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { getSupabaseBrowser } from "@/lib/supabase/client";
 import { SITE } from "@/lib/data";
 
 /**
@@ -12,7 +11,7 @@ import { SITE } from "@/lib/data";
  * for voluntary changes from the account menu / Secure Desk.
  */
 export default function ChangePasswordPage() {
-  const { user, profile, loading, refreshProfile, isStaff } = useAuth();
+  const { user, profile, loading, refreshProfile, isStaff, getAccessToken } = useAuth();
   const router = useRouter();
   const [current, setCurrent] = useState("");
   const [next1, setNext1] = useState("");
@@ -49,21 +48,27 @@ export default function ChangePasswordPage() {
       setError("Your new password must be different from the current one.");
       return;
     }
-    setBusy(true);
-    const sb = getSupabaseBrowser();
-    const { error } = await sb.auth.updateUser({ password: next1 });
-    if (error) {
-      setBusy(false);
-      setError(error.message);
+    if (!current) {
+      setError("Enter your current password to confirm this change.");
       return;
     }
-    // Clear the forced-change flag, then refresh gate state.
-    if (user) {
-      await sb
-        .from("pe_users")
-        .update({ must_change_password: false })
-        .eq("id", user.id);
+    setBusy(true);
+    const token = await getAccessToken();
+    const res = await fetch("/api/me/change-password", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ currentPassword: current, newPassword: next1 }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setBusy(false);
+      setError(data.error || "Could not change password.");
+      return;
     }
+    // Server verified the current password and cleared the forced flag.
     await refreshProfile();
     const dest =
       next && next !== "/change-password"
@@ -76,7 +81,7 @@ export default function ChangePasswordPage() {
   }
 
   const inputCls =
-    "w-full rounded-md border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand";
+    "min-h-11 w-full rounded-md border border-black/10 bg-white px-3 py-2.5 text-base outline-none focus:border-brand sm:text-sm";
 
   if (loading || !user) {
     return (
@@ -87,17 +92,17 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-mist px-4 py-10">
+    <div className="flex min-h-[70dvh] items-center justify-center bg-mist px-4 py-10">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-8 shadow-card"
+        className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-6 shadow-card sm:p-8"
       >
         <h1 className="text-xl font-extrabold text-ink">
           {forced ? "Set a new password" : "Change password"}
         </h1>
         <p className="mt-1 text-sm text-ink/60">
           {forced
-            ? "This is your first login (or your password was reset by the administrator), so you must choose a new password before continuing."
+            ? "This is your first login (default password 12345678, or your password was reset by the administrator), so you must choose a new password before continuing."
             : "Choose a new password for your account. You'll stay signed in."}
         </p>
 
@@ -108,6 +113,7 @@ export default function ChangePasswordPage() {
             </span>
             <input
               type="password"
+              required
               autoComplete="current-password"
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
@@ -154,7 +160,7 @@ export default function ChangePasswordPage() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-5 w-full rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+          className="mt-5 flex min-h-11 w-full items-center justify-center rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
         >
           {busy ? "Updating…" : forced ? "Set password & continue" : "Update password"}
         </button>

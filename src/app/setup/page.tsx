@@ -18,7 +18,7 @@ export default function SetupPage() {
   const [done, setDone] = useState(false);
 
   const inputCls =
-    "w-full rounded-md border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand";
+    "min-h-11 w-full rounded-md border border-black/10 bg-white px-3 py-2.5 text-base outline-none focus:border-brand sm:text-sm";
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,8 +46,8 @@ export default function SetupPage() {
   }
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-mist px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-8 shadow-card">
+    <div className="flex min-h-[70dvh] items-center justify-center bg-mist px-4 py-10">
+      <div className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-6 shadow-card sm:p-8">
         <h1 className="text-xl font-extrabold text-ink">
           First administrator setup
         </h1>
@@ -95,11 +95,10 @@ export default function SetupPage() {
             />
             <input
               type="password"
-              required
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Temporary password (8+ characters)"
+              placeholder="Temporary password (optional — blank = 12345678)"
               className={inputCls}
             />
             {error && (
@@ -110,7 +109,7 @@ export default function SetupPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+              className="flex min-h-11 w-full items-center justify-center rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
             >
               {busy ? "Creating…" : "Create administrator"}
             </button>

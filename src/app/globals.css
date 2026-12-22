@@ -1,3 +1,8 @@
+/* Self-hosted Inter (variable font, WOFF2, display: swap baked in).
+   No Google Fonts request at runtime — pages render fast on mobile data
+   and the build never depends on fonts.googleapis.com. */
+@import "@fontsource-variable/inter";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -9,20 +14,34 @@
 
 html {
   scroll-behavior: smooth;
+  /* Anchor targets (e.g. #public-eye-tv) clear the sticky header. */
+  scroll-padding-top: 6.5rem;
+  /* Never let a wide image / menu push the page sideways on phones. */
+  overflow-x: clip;
 }
 
 body {
   background-color: #ffffff;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* Avoid the grey flash when tapping links/buttons on iOS/Android. */
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
 }
 
 /* Editorial focus ring uses the brand red */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
@@ -41,18 +60,32 @@ textarea:focus-visible {
   scrollbar-width: none;
 }
 
-/* Article body typography */
+/* Article body typography — comfortable line length and spacing on
+   phones, where a long line of text is harder to follow. */
 .prose-news p {
   margin-bottom: 1.15rem;
-  line-height: 1.85;
-  font-size: 1.075rem;
+  line-height: 1.8;
+  font-size: 1.05rem;
   color: #1f1f1f;
 }
+@media (min-width: 640px) {
+  .prose-news p {
+    line-height: 1.85;
+    font-size: 1.075rem;
+  }
+}
 .prose-news h2 {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 800;
-  margin: 2rem 0 0.75rem;
+  margin: 1.75rem 0 0.75rem;
   letter-spacing: -0.01em;
+  scroll-margin-top: 6.5rem;
+}
+@media (min-width: 640px) {
+  .prose-news h2 {
+    font-size: 1.5rem;
+    margin-top: 2rem;
+  }
 }
 .prose-news blockquote {
   border-left: 4px solid var(--brand);
@@ -60,12 +93,28 @@ textarea:focus-visible {
   margin: 1.5rem 0;
   color: #444;
   font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.7;
 }
 .prose-news ul {
   list-style: disc;
   padding-left: 1.4rem;
   margin-bottom: 1.15rem;
-  line-height: 1.85;
+  line-height: 1.8;
+  font-size: 1.05rem;
+}
+
+/*
+ * iOS zooms the page when a focused input's font-size is under 16px.
+ * Keep form controls at 16px on phones; the responsive classes on the
+ * inputs themselves relax this back to text-sm from sm: up.
+ */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
 }
 
 /* Headline rotator + live dot (breaking ticker) */
@@ -80,3 +129,15 @@ textarea:focus-visible {
   50% { opacity: 0.25; }
 }
 .animate-pe-pulse { animation: pe-pulse-dot 1.2s ease-in-out infinite; }
+
+/* Respect users who prefer reduced motion (also a Core Web Vitals /
+   accessibility win on phones). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-pe-fade,
+  .animate-pe-pulse {
+    animation: none;
+  }
+}

@@ -85,3 +85,55 @@ export async function PATCH(
 
   return NextResponse.json({ user: updated });
 }
+
+/**
+ * Delete a user permanently (administrator only): removes the
+ * pe_users profile and the Supabase Auth identity. Safety rails:
+ * an admin cannot delete themselves, and the last active
+ * administrator can never be deleted.
+ */
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const guard = await requireAdmin(request);
+  if (!guard.ok) return guard.response;
+
+  const targetId = params.id;
+  if (guard.user.id === targetId) {
+    return jsonError("You cannot delete your own account.", 403);
+  }
+
+  const { data: target, error: fetchError } = await guard.db
+    .from("pe_users")
+    .select("*")
+    .eq("id", targetId)
+    .maybeSingle();
+  if (fetchError) return jsonError(fetchError.message, 500);
+  if (!target) return jsonError("User not found.", 404);
+
+  if (target.role === "admin" && target.is_active) {
+    const { count } = await guard.db
+      .from("pe_users")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "admin")
+      .eq("is_active", true);
+    if ((count ?? 0) <= 1) {
+      return jsonError(
+        "This is the last active administrator and cannot be deleted.",
+        403
+      );
+    }
+  }
+
+  const { error: profileError } = await guard.db
+    .from("pe_users")
+    .delete()
+    .eq("id", targetId);
+  if (profileError) return jsonError(profileError.message, 500);
+
+  const { error } = await guard.db.auth.admin.deleteUser(targetId);
+  if (error) return jsonError(error.message, 500);
+
+  return NextResponse.json({ ok: true });
+}

@@ -7,6 +7,7 @@ import RelativeTime from "@/components/RelativeTime";
 import NewsletterForm from "@/components/NewsletterForm";
 import AdSlot from "@/components/AdSlot";
 import { CATEGORIES, SITE, getFeatured, getAllArticles, getArticlesByCategory, getTrending } from "@/lib/data";
+import { absoluteUrl } from "@/lib/seo";
 
 export default function HomePage() {
   const all = getAllArticles();
@@ -15,14 +16,34 @@ export default function HomePage() {
   const latest = all.filter((a) => a.slug !== hero?.slug).slice(0, 6);
   const trending = getTrending(5);
 
+  // ItemList structured data: helps search engines understand the lead
+  // stories on the homepage without changing the visible layout.
+  const homeLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `Latest news — ${SITE.name}`,
+    itemListElement: all.slice(0, 6).map((a, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: absoluteUrl(`/article/${a.slug}`),
+      name: a.title,
+    })),
+  };
+
   return (
-    <div className="mx-auto max-w-site px-4 py-8">
-      {/* HERO / LEAD STORY */}
+    <div className="mx-auto max-w-site px-4 py-6 sm:px-6 sm:py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeLd) }}
+      />
+      {/* HERO / LEAD STORY — fluid height so the headline never
+          overflows the photo on a small phone. */}
       {hero && (
-        <section className="grid gap-6 lg:grid-cols-3">
+        <section className="grid gap-5 sm:gap-6 lg:grid-cols-3">
           <Link
             href={`/article/${hero.slug}`}
-            className="group relative overflow-hidden rounded-2xl shadow-card lg:col-span-2"
+            className="group relative block overflow-hidden rounded-2xl shadow-card lg:col-span-2"
+            aria-label={hero.title}
           >
             <Thumbnail
               seed={hero.imageSeed}
@@ -31,25 +52,25 @@ export default function HomePage() {
               image={hero.image}
               imageAlt={hero.imageAlt}
               priority
-              sizes="(max-width: 1024px) 100vw, 860px"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 860px"
               rounded="rounded-2xl"
-              className="h-full min-h-[360px] w-full"
+              className="min-h-[300px] w-full max-h-[68vh] sm:min-h-[400px] lg:min-h-[460px]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-6">
+            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <span className="rounded bg-brand px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
                   Top Story
                 </span>
-                <CategoryBadge category={hero.category} />
+                <CategoryBadge category={hero.category} asLink={false} />
               </div>
-              <h1 className="max-w-2xl text-2xl font-extrabold leading-tight text-white group-hover:text-brand-light sm:text-4xl">
+              <h1 className="max-w-2xl text-[1.7rem] font-extrabold leading-[1.15] text-white group-hover:text-brand-light sm:text-4xl lg:text-[2.75rem]">
                 {hero.title}
               </h1>
-              <p className="mt-2 max-w-xl text-sm text-white/80 sm:text-base">
+              <p className="mt-2 line-clamp-2 max-w-xl text-sm text-white/80 sm:line-clamp-3 sm:text-base">
                 {hero.excerpt}
               </p>
-              <p className="mt-3 text-xs text-white/60">
+              <p className="mt-3 text-xs text-white/60 sm:text-sm">
                 {hero.author} · <RelativeTime date={hero.date} /> · {hero.readMinutes} min read
               </p>
             </div>
@@ -60,7 +81,7 @@ export default function HomePage() {
               <Link
                 key={a.id}
                 href={`/article/${a.slug}`}
-                className="group flex gap-3 rounded-xl border border-black/5 bg-white p-3 shadow-card hover:shadow-lift"
+                className="group flex min-h-11 gap-3 rounded-xl border border-black/5 bg-white p-3 shadow-card hover:shadow-lift sm:gap-4"
               >
                 <Thumbnail
                   seed={a.imageSeed}
@@ -68,13 +89,13 @@ export default function HomePage() {
                   youtubeId={a.youtubeId}
                   image={a.image}
                   imageAlt={a.imageAlt}
-                  sizes="160px"
+                  sizes="(max-width: 640px) 112px, 144px"
                   rounded="rounded-lg"
-                  className="w-28 shrink-0"
+                  className="w-28 shrink-0 sm:w-36"
                 />
-                <div className="min-w-0">
+                <div className="min-w-0 self-center">
                   <CategoryBadge category={a.category} />
-                  <h3 className="mt-1 line-clamp-3 font-bold leading-snug text-ink group-hover:text-brand">
+                  <h3 className="mt-1 line-clamp-3 text-[15px] font-bold leading-snug text-ink group-hover:text-brand sm:text-base">
                     {a.title}
                   </h3>
                 </div>
@@ -84,7 +105,7 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* TRENDING TOPICS */}
+      {/* TRENDING TOPICS — 44px-tall chips, wrapping freely on phones. */}
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <span className="text-xs font-extrabold uppercase tracking-wider text-brand">
           🔥 Trending
@@ -93,43 +114,44 @@ export default function HomePage() {
           <Link
             key={t}
             href={`/search?q=${encodeURIComponent(t)}`}
-            className="rounded-full border border-black/10 bg-mist px-3 py-1 text-xs font-semibold text-ink/70 transition-colors hover:border-brand hover:text-brand"
+            className="flex min-h-11 items-center rounded-full border border-black/10 bg-mist px-3.5 text-[13px] font-semibold text-ink/70 transition-colors hover:border-brand hover:text-brand"
           >
             {t}
           </Link>
         ))}
       </div>
 
-      {/* LATEST + MOST READ */}
-      <section className="mt-12 grid gap-10 lg:grid-cols-[1fr_320px]">
+      {/* LATEST + MOST READ — side-by-side from tablet (md) up, so tablets
+          get the full layout instead of one long stacked column. */}
+      <section className="mt-10 grid gap-8 md:grid-cols-[1fr_280px] md:gap-10 lg:grid-cols-[1fr_320px] sm:mt-12">
         <div>
           <div className="rule-red mb-4" />
-          <div className="mb-5 flex items-baseline justify-between">
+          <div className="mb-5 flex items-baseline justify-between gap-3">
             <h2 className="text-2xl font-extrabold tracking-tight text-ink">
               Latest News
             </h2>
             <Link
               href="/search"
-              className="text-sm font-semibold text-brand hover:underline"
+              className="flex min-h-11 items-center shrink-0 text-sm font-semibold text-brand hover:underline"
             >
               All stories →
             </Link>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-6">
             {latest.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}
           </div>
         </div>
 
-        <aside className="lg:border-l lg:border-black/5 lg:pl-8">
+        <aside className="md:border-l md:border-black/5 md:pl-6 lg:pl-8">
           <h2 className="mb-5 text-xl font-extrabold tracking-tight text-ink">
             Latest updates
           </h2>
           <ol className="mb-8 space-y-3">
             {all.slice(0, 6).map((a) => (
               <li key={a.id} className="flex gap-3 border-b border-black/5 pb-3 last:border-0">
-                <span className="w-16 shrink-0 text-xs font-bold leading-snug text-brand">
+                <span className="w-14 shrink-0 text-xs font-bold leading-snug text-brand sm:w-16">
                   {a.date.includes("T") ? (
                     new Date(a.date).toLocaleTimeString("en-GB", {
                       hour: "2-digit",
@@ -141,7 +163,7 @@ export default function HomePage() {
                 </span>
                 <Link
                   href={`/article/${a.slug}`}
-                  className="text-sm font-semibold leading-snug text-ink hover:text-brand"
+                  className="flex min-h-11 items-center text-sm font-semibold leading-snug text-ink hover:text-brand"
                 >
                   {a.title}
                 </Link>
@@ -185,7 +207,7 @@ export default function HomePage() {
       </section>
 
       {/* PUBLIC EYE TV — video stories (multimedia band) */}
-      <section id="public-eye-tv" className="mt-12 scroll-mt-32 rounded-2xl bg-ink p-6 sm:p-8">
+      <section id="public-eye-tv" className="mt-10 scroll-mt-32 rounded-2xl bg-ink p-4 sm:mt-12 sm:p-6 lg:p-8">
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-2xl font-extrabold tracking-tight text-white">
             ▶ Public Eye TV
@@ -194,7 +216,7 @@ export default function HomePage() {
             Watch the stories
           </span>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-6">
           {all
             .filter((x) => x.youtubeId)
             .map((a) => (
@@ -224,7 +246,7 @@ export default function HomePage() {
                   More from {cat.name} →
                 </Link>
               </div>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-6">
                 {items.map((a) => (
                   <ArticleCard key={a.id} article={a} />
                 ))}
@@ -236,8 +258,8 @@ export default function HomePage() {
       })}
 
       {/* NEWSLETTER CTA (end of homepage) */}
-      <section className="mt-14 overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand-dark p-8 text-center text-white sm:p-12">
-        <h2 className="text-2xl font-extrabold sm:text-3xl">
+      <section className="mt-12 overflow-hidden rounded-2xl bg-gradient-to-br from-brand to-brand-dark p-6 text-center text-white sm:mt-14 sm:p-10 lg:p-12">
+        <h2 className="text-2xl font-extrabold sm:text-3xl lg:text-4xl">
           The headlines, by email
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">

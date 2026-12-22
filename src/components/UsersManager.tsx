@@ -113,6 +113,29 @@ export default function UsersManager() {
     }
   }
 
+  async function deleteUser(target: Profile) {
+    if (
+      !confirm(
+        `Permanently delete ${target.email}? This removes the account completely and cannot be undone.`
+      )
+    )
+      return;
+    setBusyId(target.id);
+    setError("");
+    try {
+      const res = await authFetch(`/api/admin/users/${target.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Delete failed.");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Delete failed.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function patchUser(target: Profile, patch: Partial<Profile>) {
     setBusyId(target.id);
     setError("");
@@ -139,8 +162,10 @@ export default function UsersManager() {
       <div className="mb-5">
         <h1 className="text-2xl font-extrabold text-ink">Users &amp; Access</h1>
         <p className="mt-1 text-sm text-ink/60">
-          Only administrators can create accounts. New users receive a
-          temporary password and must change it at first login.
+          Only administrators can create accounts, reset passwords,
+          suspend accounts and delete users. New accounts use the default
+          first-login password 12345678 and must change it before
+          accessing anything.
         </p>
       </div>
 
@@ -218,7 +243,8 @@ export default function UsersManager() {
           </button>
         </div>
         <p className="mt-2 text-xs text-ink/50">
-          A temporary password will be generated and displayed once.
+          The new account gets the default password 12345678 and must
+          change it at first login.
         </p>
       </form>
 
@@ -288,7 +314,7 @@ export default function UsersManager() {
                             : "bg-red-100 text-red-700"
                         }`}
                       >
-                        {u.is_active ? "Active" : "Disabled"}
+                        {u.is_active ? "Active" : "Suspended"}
                       </span>
                       {u.must_change_password && (
                         <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
@@ -307,16 +333,26 @@ export default function UsersManager() {
                           Reset password
                         </button>
                         {!isSelf && (
-                          <button
-                            type="button"
-                            disabled={busyId === u.id}
-                            onClick={() =>
-                              patchUser(u, { is_active: !u.is_active })
-                            }
-                            className="rounded-md bg-black/5 px-3 py-1.5 text-xs font-semibold text-ink/70 hover:bg-red-50 hover:text-brand disabled:opacity-50"
-                          >
-                            {u.is_active ? "Disable" : "Enable"}
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              disabled={busyId === u.id}
+                              onClick={() =>
+                                patchUser(u, { is_active: !u.is_active })
+                              }
+                              className="rounded-md bg-black/5 px-3 py-1.5 text-xs font-semibold text-ink/70 hover:bg-red-50 hover:text-brand disabled:opacity-50"
+                            >
+                              {u.is_active ? "Suspend" : "Unsuspend"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === u.id}
+                              onClick={() => deleteUser(u)}
+                              className="rounded-md bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                            >
+                              Delete
+                            </button>
+                          </>
                         )}
                       </div>
                     </td>

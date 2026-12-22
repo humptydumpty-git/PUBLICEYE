@@ -96,7 +96,14 @@ export async function requireAdmin(request: Request): Promise<GuardResult> {
   return { ok: true, user, profile, db };
 }
 
-/** Random temporary password handed to the admin to share with the user. */
+/**
+ * Default password for brand-new / reset accounts. First login always
+ * forces a change (must_change_password), so this is only ever a
+ * one-time entry key — never a long-lived credential.
+ */
+export const DEFAULT_PASSWORD = "12345678";
+
+/** Random temporary password (kept for future use; defaults above). */
 export function tempPassword(): string {
   const alphabet =
     "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";

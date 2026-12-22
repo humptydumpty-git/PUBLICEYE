@@ -81,22 +81,27 @@ export default function CommentSection({
         onSubmit={submit}
         className="mt-4 rounded-xl border border-black/10 bg-mist p-4"
       >
-        <div className="grid gap-3 sm:grid-cols-[1fr_2fr_auto]">
+        {/* Stacked on phones; a single row from sm: up. Textarea (not a
+            one-line input) so long comments fit comfortably. */}
+        <div className="flex flex-col gap-3 sm:grid sm:grid-cols-[1fr_2fr_auto] sm:items-start">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
-            className="rounded-md border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-brand"
+            aria-label="Your name"
+            className="min-h-11 rounded-md border border-black/10 bg-white px-3 py-2.5 text-base outline-none focus:border-brand sm:text-sm"
           />
-          <input
+          <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Add a comment…"
-            className="rounded-md border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-brand"
+            aria-label="Your comment"
+            rows={3}
+            className="min-h-11 resize-y rounded-md border border-black/10 bg-white px-3 py-2.5 text-base outline-none focus:border-brand sm:text-sm"
           />
           <button
             type="submit"
-            className="rounded-md bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+            className="flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark"
           >
             Post
           </button>

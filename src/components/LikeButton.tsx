@@ -38,7 +38,7 @@ export default function LikeButton({
       type="button"
       onClick={toggle}
       aria-pressed={liked}
-      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+      className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors ${
         liked
           ? "border-brand bg-brand text-white"
           : "border-black/15 bg-white text-ink hover:border-brand hover:text-brand"

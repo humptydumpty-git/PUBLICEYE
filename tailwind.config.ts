@@ -18,7 +18,10 @@ const config: Config = {
         gold: "#C8A24B", // premium accent
       },
       fontFamily: {
+        // "Inter Variable" is self-hosted via @fontsource-variable/inter;
+        // the named fallbacks cover the moment before the font loads.
         sans: [
+          "Inter Variable",
           "Inter",
           "ui-sans-serif",
           "system-ui",
@@ -30,6 +33,7 @@ const config: Config = {
           "sans-serif",
         ],
         display: [
+          "Inter Variable",
           "Inter",
           "ui-sans-serif",
           "system-ui",
