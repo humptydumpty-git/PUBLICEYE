@@ -12,6 +12,17 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
+  // The menu is a real popup: close it with Escape. Hooks must run in the
+  // same order on every render, so this stays above the early returns.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   if (loading) return <span className="h-11 w-20 animate-pulse rounded-md bg-mist" />;
 
   // Signed-out visitors see no sign-in entry point: access is by direct
@@ -28,16 +39,6 @@ function AccountMenu({ onNavigate }: { onNavigate?: () => void }) {
     router.replace("/");
     router.refresh();
   }
-
-  // The menu is a real popup: close it with Escape.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
 
   const itemCls =
     "block px-4 py-3 text-sm font-medium text-ink/80 hover:bg-mist hover:text-brand";
