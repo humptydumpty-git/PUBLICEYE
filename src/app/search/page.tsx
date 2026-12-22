@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import ArticleCard from "@/components/ArticleCard";
-import { searchArticles } from "@/lib/data";
+import { searchArticles } from "@/lib/news";
 
 export const metadata: Metadata = {
   title: "Search",
@@ -11,13 +11,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function SearchPage({
+export default async function SearchPage({
   searchParams,
 }: {
   searchParams: { q?: string };
 }) {
   const q = searchParams.q ?? "";
-  const results = q ? searchArticles(q) : [];
+  const results = q ? await searchArticles(q) : [];
 
   return (
     <div className="mx-auto max-w-site px-4 py-6 sm:px-6 sm:py-8">

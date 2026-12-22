@@ -8,15 +8,18 @@ import LikeButton from "@/components/LikeButton";
 import ShareButtons from "@/components/ShareButtons";
 import CommentSection from "@/components/CommentSection";
 import AdSlot from "@/components/AdSlot";
-import { getArticle, getRelated, getAllArticles, getCategory, formatDate, SITE } from "@/lib/data";
+import { getCategory, formatDate, SITE } from "@/lib/data";
+import { getArticle, getRelated, getStaticArticleSlugs } from "@/lib/news";
 import { absoluteUrl } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return getAllArticles().map((a) => ({ slug: a.slug }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return getStaticArticleSlugs();
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const a = getArticle(params.slug);
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const a = await getArticle(params.slug);
   if (!a) return { title: "Article not found" };
   const url = absoluteUrl(`/article/${a.slug}`);
   const image = a.image ? absoluteUrl(a.image) : undefined;
@@ -48,11 +51,11 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function ArticlePage({ params }: { params: { slug: string } }) {
-  const article = getArticle(params.slug);
+export default async function ArticlePage({ params }: { params: { slug: string } }) {
+  const article = await getArticle(params.slug);
   if (!article) notFound();
 
-  const related = getRelated(article);
+  const related = await getRelated(article);
   const category = getCategory(article.category);
 
   const absoluteImage = article.image

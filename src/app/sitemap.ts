@@ -1,14 +1,22 @@
 import type { MetadataRoute } from "next";
-import { getAllArticles, getArticlesByCategory, CATEGORIES, SITE } from "@/lib/data";
+import { CATEGORIES, SITE } from "@/lib/data";
+import { getAllArticles, getArticlesByCategory } from "@/lib/news";
 
 /**
  * Only indexable, canonical pages. Search results (duplicate, query-based),
  * auth and admin routes are intentionally absent — they are noindex /
  * disallowed in robots.ts.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 60;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = `https://${SITE.domain}`;
   const now = new Date();
+  const all = await getAllArticles();
+  const byCategory = await Promise.all(
+    CATEGORIES.map(async (c) => [c.slug, await getArticlesByCategory(c.slug)] as const)
+  );
+  const categoryArticles = new Map(byCategory);
 
   // Static pages: no lastModified — claiming "today" for every rebuild
   // would mislead crawlers about freshness.
@@ -20,7 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
-  const articles: MetadataRoute.Sitemap = getAllArticles().map((a) => ({
+  const articles: MetadataRoute.Sitemap = all.map((a) => ({
     url: `${base}/article/${a.slug}`,
     lastModified: new Date(a.date),
     changeFrequency: "weekly",
@@ -28,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   const categories: MetadataRoute.Sitemap = CATEGORIES.map((c) => {
-    const latest = getArticlesByCategory(c.slug)[0];
+    const latest = categoryArticles.get(c.slug)?.[0];
     return {
       url: `${base}/category/${c.slug}`,
       ...(latest ? { lastModified: new Date(latest.date) } : {}),

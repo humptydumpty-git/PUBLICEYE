@@ -19,6 +19,21 @@ const SUPABASE_URL =
   process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co";
 
 /**
+ * Anon-key client for server-side *public* reads (e.g. published articles).
+ * Goes through Row Level Security, so it can only see what public policies
+ * allow. Returns null when Supabase is not configured, so callers can fall
+ * back to bundled content.
+ */
+export function publicClient(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return null;
+  return createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+/**
  * Service-role client (server-only). Bypasses Row Level Security — every
  * route using it MUST verify the caller first (see requireAdmin).
  */
@@ -89,6 +104,44 @@ export async function requireAdmin(request: Request): Promise<GuardResult> {
       ok: false,
       response: NextResponse.json(
         { error: "Administrator access required" },
+        { status: 403 }
+      ),
+    };
+  }
+  return { ok: true, user, profile, db };
+}
+
+/**
+ * Verify the caller is a signed-in, active staff member (admin or editor).
+ * Used by /api/staff/* routes for article publishing. Same shape as
+ * requireAdmin so route handlers stay uniform.
+ */
+export async function requireStaff(request: Request): Promise<GuardResult> {
+  const token = bearerToken(request);
+  if (!token) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: "Not signed in" }, { status: 401 }),
+    };
+  }
+  const user = await getAuthedUser(token);
+  if (!user) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: "Invalid session" }, { status: 401 }),
+    };
+  }
+  const db = adminClient();
+  const profile = await getProfile(db, user.id);
+  if (
+    !profile ||
+    !profile.is_active ||
+    (profile.role !== "admin" && profile.role !== "editor")
+  ) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Staff access required" },
         { status: 403 }
       ),
     };

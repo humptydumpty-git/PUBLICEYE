@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import BreakingTicker from "@/components/BreakingTicker";
+import BreakingTickerServer from "@/components/BreakingTickerServer";
 import IdleSession from "@/components/IdleSession";
 import { SITE } from "@/lib/data";
 import { AuthProvider } from "@/lib/auth";
@@ -137,7 +137,7 @@ export default function RootLayout({
         <AuthProvider>
           <IdleSession />
           <Navbar />
-          <BreakingTicker />
+          <BreakingTickerServer />
           <main id="main-content">{children}</main>
           <Footer />
         </AuthProvider>
