@@ -15,6 +15,7 @@ export default function HomePage() {
   const hero = featured[0] ?? all[0];
   const latest = all.filter((a) => a.slug !== hero?.slug).slice(0, 6);
   const trending = getTrending(5);
+  const videos = all.filter((a) => a.youtubeId);
 
   // ItemList structured data: helps search engines understand the lead
   // stories on the homepage without changing the visible layout.
@@ -206,24 +207,25 @@ export default function HomePage() {
         </aside>
       </section>
 
-      {/* PUBLIC EYE TV — video stories (multimedia band) */}
-      <section id="public-eye-tv" className="mt-10 scroll-mt-32 rounded-2xl bg-ink p-4 sm:mt-12 sm:p-6 lg:p-8">
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-2xl font-extrabold tracking-tight text-white">
-            ▶ Public Eye TV
-          </h2>
-          <span className="text-sm font-semibold text-white/60">
-            Watch the stories
-          </span>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 sm:gap-6">
-          {all
-            .filter((x) => x.youtubeId)
-            .map((a) => (
+      {/* PUBLIC EYE TV — video stories (multimedia band). Only rendered
+          when at least one article carries a real YouTube embed. */}
+      {videos.length > 0 && (
+        <section id="public-eye-tv" className="mt-10 scroll-mt-32 rounded-2xl bg-ink p-4 sm:mt-12 sm:p-6 lg:p-8">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-2xl font-extrabold tracking-tight text-white">
+              ▶ Public Eye TV
+            </h2>
+            <span className="text-sm font-semibold text-white/60">
+              Watch the stories
+            </span>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-6">
+            {videos.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* PER-SECTION MODULES — CDR-style "More from X" blocks */}
       {CATEGORIES.map((cat, idx) => {
