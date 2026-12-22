@@ -69,6 +69,8 @@ Add **NewsArticle + Organization (publisher) JSON-LD structured data**, an `Auth
 ### P6 — Production media pipeline
 Swap local SVG placeholders for a **Cloudinary / CDN image pipeline** (per the original design doc) with Next.js `<Image>` optimisation, so pages stay light on mobile data — exactly CDR's "light pages" promise.
 
+> **Status (Dec 2026): implemented.** Articles now carry a featured `image` (with alt text + credit) rendered through Next.js `<Image>` — AVIF/WebP formats, responsive `srcset`, lazy loading, and a 30-day edge cache (`minimumCacheTTL`). Hero images are captioned CDR-style, and the photo also feeds OpenGraph/Twitter cards + NewsArticle JSON-LD. The branded SVG artwork is retained as an automatic fallback for articles without a photo, so the site never shows a broken image. `res.cloudinary.com` is allow-listed in `next.config.mjs`, so moving newsroom photos to Cloudinary needs no code changes. Remaining: replace the AI-generated demo photos with real newsroom photography, and add photos for the articles not yet covered.
+
 ### P7 — Monetisation model
 Mirror CDR's **direct-sold, tracker-free** ad pitch: define clear homepage + article ad slots, no third-party trackers, honest reporting. For a accountability brand this is both ethical and a selling point.
 

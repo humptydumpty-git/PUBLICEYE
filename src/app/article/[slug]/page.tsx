@@ -20,7 +20,20 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   return {
     title: a.title,
     description: a.excerpt,
-    openGraph: { title: a.title, description: a.excerpt, type: "article" },
+    openGraph: {
+      title: a.title,
+      description: a.excerpt,
+      type: "article",
+      images: a.image
+        ? [{ url: a.image, width: 1200, height: 750, alt: a.imageAlt ?? a.title }]
+        : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: a.title,
+      description: a.excerpt,
+      images: a.image ? [a.image] : undefined,
+    },
   };
 }
 
@@ -30,11 +43,18 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
 
   const related = getRelated(article);
 
+  const absoluteImage = article.image
+    ? article.image.startsWith("http")
+      ? article.image
+      : `https://${SITE.domain}${article.image}`
+    : undefined;
+
   const articleLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: article.title,
     description: article.excerpt,
+    image: absoluteImage ? [absoluteImage] : undefined,
     datePublished: article.date,
     dateModified: article.date,
     author: { "@type": "Person", name: article.author },
@@ -80,15 +100,27 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             <span>{article.readMinutes} min read</span>
           </div>
 
-          <div className="relative mt-6 overflow-hidden rounded-2xl">
-            <Thumbnail
-              seed={article.imageSeed}
-              category={article.category}
-              youtubeId={article.youtubeId}
-              rounded="rounded-2xl"
-              className="min-h-[320px] w-full"
-            />
-          </div>
+          <figure className="mt-6">
+            <div className="relative overflow-hidden rounded-2xl">
+              <Thumbnail
+                seed={article.imageSeed}
+                category={article.category}
+                youtubeId={article.youtubeId}
+                image={article.image}
+                imageAlt={article.imageAlt}
+                priority
+                sizes="(max-width: 1024px) 100vw, 900px"
+                rounded="rounded-2xl"
+                className="min-h-[320px] w-full"
+              />
+            </div>
+            {article.image && (
+              <figcaption className="mt-2 text-xs text-ink/50">
+                {article.imageAlt}
+                {article.imageCredit && <> · Photo: {article.imageCredit}</>}
+              </figcaption>
+            )}
+          </figure>
 
           {/* YouTube embed */}
           {article.youtubeId && (

@@ -45,8 +45,17 @@ export interface Article {
   author: string;
   date: string; // ISO date
   readMinutes: number;
-  /** Seed used to deterministically generate the placeholder thumbnail. */
+  /** Seed used to deterministically generate the placeholder thumbnail (fallback art). */
   imageSeed: string;
+  /**
+   * Featured photo — a public path (e.g. /images/<slug>.jpg) or a remote CDN
+   * URL. When absent, the branded SVG placeholder art is rendered instead.
+   */
+  image?: string;
+  /** Alt text describing the featured photo (accessibility + SEO). */
+  imageAlt?: string;
+  /** Photo credit line shown under the article hero image. */
+  imageCredit?: string;
   youtubeId?: string;
   featured: boolean;
   breaking?: boolean;

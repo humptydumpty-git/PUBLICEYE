@@ -35,8 +35,9 @@ npm run start    # serves the optimized build on :3000
 **Public site**
 - `/` — Homepage: breaking-news ticker, hero + secondary featured stories,
   category shortcuts, latest grid, "Most Read" sidebar, subscribe card.
-- `/category/[slug]` — Section pages (Ghana, Politics, Business, Sports,
-  Entertainment, Opinion, World).
+- `/category/[slug]` — Section pages (Ghana, Governance, Business, Sports,
+  Entertainment, Opinion, World, Health, Education, Technology,
+  Crime & Justice).
 - `/article/[slug]` — Article page: headline, category, author, date, featured
   image, **responsive YouTube embed**, Like button, Share buttons
   (WhatsApp / X / Facebook / Copy link), comments, related stories.

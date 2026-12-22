@@ -28,6 +28,10 @@ export default function HomePage() {
               seed={hero.imageSeed}
               category={hero.category}
               youtubeId={hero.youtubeId}
+              image={hero.image}
+              imageAlt={hero.imageAlt}
+              priority
+              sizes="(max-width: 1024px) 100vw, 860px"
               rounded="rounded-2xl"
               className="h-full min-h-[360px] w-full"
             />
@@ -59,6 +63,9 @@ export default function HomePage() {
                   seed={a.imageSeed}
                   category={a.category}
                   youtubeId={a.youtubeId}
+                  image={a.image}
+                  imageAlt={a.imageAlt}
+                  sizes="160px"
                   rounded="rounded-lg"
                   className="w-28 shrink-0"
                 />

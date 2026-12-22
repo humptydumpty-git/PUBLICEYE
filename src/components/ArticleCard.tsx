@@ -23,6 +23,9 @@ export default function ArticleCard({
           seed={article.imageSeed}
           category={article.category}
           youtubeId={article.youtubeId}
+          image={article.image}
+          imageAlt={article.imageAlt}
+          sizes="176px"
           rounded="rounded-lg"
           className="w-32 shrink-0 sm:w-40"
         />
@@ -49,6 +52,9 @@ export default function ArticleCard({
           seed={article.imageSeed}
           category={article.category}
           youtubeId={article.youtubeId}
+          image={article.image}
+          imageAlt={article.imageAlt}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
           rounded="rounded-none"
         />
         <div className="absolute left-3 top-3">
