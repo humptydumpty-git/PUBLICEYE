@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ARTICLES,
   CATEGORIES,
@@ -9,6 +10,9 @@ import {
   getCategory,
 } from "@/lib/data";
 import { CategorySlug } from "@/lib/types";
+import { roleLabel, useAuth } from "@/lib/auth";
+import IdleLogout from "@/components/IdleLogout";
+import UsersManager from "@/components/UsersManager";
 
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
@@ -20,10 +24,11 @@ function Stat({ label, value }: { label: string; value: number | string }) {
 }
 
 export default function AdminPage() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [tab, setTab] = useState<"dashboard" | "posts" | "categories" | "comments">(
-    "dashboard"
-  );
+  const { user, profile, loading, isStaff, signOut } = useAuth();
+  const router = useRouter();
+  const [tab, setTab] = useState<
+    "dashboard" | "posts" | "categories" | "comments" | "users"
+  >("dashboard");
   const [editing, setEditing] = useState(false);
 
   // Demo-only mutable copies so the prototype feels interactive.
@@ -34,58 +39,41 @@ export default function AdminPage() {
     )
   );
 
-  function login(e: React.FormEvent) {
-    e.preventDefault();
-    setLoggedIn(true);
-  }
+  // Real authentication gate: signed-in staff only (admin/editor).
+  // Reader accounts are denied; signed-out visitors go to /login.
+  const isAdmin = profile?.role === "admin";
+  useEffect(() => {
+    if (!loading && !user) {
+      router.replace(`/login?next=${encodeURIComponent(SITE.adminPath)}`);
+    }
+  }, [loading, user, router]);
 
-  if (!loggedIn) {
+  if (loading || !user) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-mist px-4">
-        <form
-          onSubmit={login}
-          className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-8 shadow-card"
-        >
-          <div className="mb-6 flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white">
-              👁
-            </span>
-            <div>
-              <p className="text-sm font-extrabold text-ink">
-                {SITE.name}
-              </p>
-              <p className="text-xs text-ink/50">Secure Desk</p>
-            </div>
-          </div>
-          <h1 className="text-xl font-extrabold text-ink">Staff sign-in</h1>
-          <p className="mt-1 text-xs text-ink/50">
-            This is a secret, non-obvious admin path — never /admin or
-            /wp-admin.
+        <p className="text-sm font-semibold text-ink/60">
+          Checking your session…
+        </p>
+      </div>
+    );
+  }
+
+  if (!isStaff) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center bg-mist px-4">
+        <div className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-8 text-center shadow-card">
+          <p className="text-4xl" aria-hidden>🔒</p>
+          <h1 className="mt-3 text-xl font-extrabold text-ink">Newsroom access only</h1>
+          <p className="mt-2 text-sm text-ink/60">
+            You&apos;re signed in
+            {profile ? ` as ${profile.email} (${roleLabel(profile.role)})` : ""},
+            but the Secure Desk is reserved for administrators and editors.
           </p>
-          <div className="mt-5 space-y-3">
-            <input
-              placeholder="Username"
-              defaultValue="admin"
-              className="w-full rounded-md border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              defaultValue="publiceye"
-              className="w-full rounded-md border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand"
-            />
-            <button
-              type="submit"
-              className="w-full rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark"
-            >
-              Sign in
-            </button>
+          <div className="mt-5 flex flex-col gap-2">
+            <Link href="/account" className="rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">My account</Link>
+            <Link href="/" className="rounded-md border border-black/10 px-4 py-2.5 text-sm font-semibold text-ink/70 hover:bg-mist">Back to site</Link>
           </div>
-          <p className="mt-4 rounded-md bg-mist px-3 py-2 text-[11px] text-ink/50">
-            Demo credentials are pre-filled. In production this uses hashed
-            passwords + session protection.
-          </p>
-        </form>
+        </div>
       </div>
     );
   }
@@ -94,6 +82,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-[80vh] bg-mist">
+      <IdleLogout />
       <div className="border-b border-black/10 bg-ink text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
@@ -104,12 +93,20 @@ export default function AdminPage() {
               Secure Desk · {SITE.adminPath}
             </span>
           </div>
-          <button
-            onClick={() => setLoggedIn(false)}
-            className="text-xs font-semibold text-white/70 hover:text-white"
-          >
-            Sign out
-          </button>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-xs text-white/60 md:block">
+              {profile?.email} · {profile ? roleLabel(profile.role) : ""}
+            </span>
+            <Link href="/change-password" className="text-xs font-semibold text-white/70 hover:text-white">
+              Change password
+            </Link>
+            <button
+              onClick={async () => { await signOut(); router.replace("/login"); router.refresh(); }}
+              className="text-xs font-semibold text-white/70 hover:text-white"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       </div>
 
@@ -139,6 +136,14 @@ export default function AdminPage() {
               )}
             </button>
           ))}
+          {isAdmin && (
+            <button
+              onClick={() => setTab("users")}
+              className={`whitespace-nowrap rounded-md px-3 py-2 text-left text-sm font-semibold transition-colors ${tab === "users" ? "bg-brand text-white" : "bg-white text-ink/70 hover:bg-black/5"}`}
+            >
+              Users
+            </button>
+          )}
           <Link
             href="/"
             className="whitespace-nowrap rounded-md px-3 py-2 text-left text-sm font-semibold text-ink/50 hover:text-brand"
@@ -167,9 +172,10 @@ export default function AdminPage() {
                 <Stat label="Pending mod." value={pending} />
               </div>
               <p className="mt-6 rounded-xl border border-dashed border-black/15 bg-white p-5 text-sm text-ink/60">
-                Welcome to the {SITE.name} Secure Desk. Use the menu to manage
-                posts, categories and comments. This prototype runs on demo data
-                — changes here are session-only.
+                Welcome back{profile?.display_name ? `, ${profile.display_name}` : ""}. You&apos;re signed in as{" "}
+                <span className="font-semibold text-ink">{profile?.email}</span> ({profile ? roleLabel(profile.role) : ""}).
+                Use the menu to manage posts, categories and comments{isAdmin ? ", and user accounts under Users" : ""}.
+                For security, this desk signs you out after 5 minutes of inactivity. Content still runs on demo data — changes here are session-only.
               </p>
             </div>
           )}
@@ -294,6 +300,7 @@ export default function AdminPage() {
               </ul>
             </div>
           )}
+          {tab === "users" && isAdmin && <UsersManager />}
         </div>
       </div>
 

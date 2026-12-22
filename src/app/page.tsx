@@ -37,7 +37,10 @@ export default function HomePage() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-6">
-              <div className="mb-3">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span className="rounded bg-brand px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                  Top Story
+                </span>
                 <CategoryBadge category={hero.category} />
               </div>
               <h1 className="max-w-2xl text-2xl font-extrabold leading-tight text-white group-hover:text-brand-light sm:text-4xl">
@@ -81,6 +84,22 @@ export default function HomePage() {
         </section>
       )}
 
+      {/* TRENDING TOPICS */}
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-extrabold uppercase tracking-wider text-brand">
+          🔥 Trending
+        </span>
+        {["2027 Budget", "Black Stars", "Cedi", "Free SHS", "5G", "Korle Bu", "Accra Transport"].map((t) => (
+          <Link
+            key={t}
+            href={`/search?q=${encodeURIComponent(t)}`}
+            className="rounded-full border border-black/10 bg-mist px-3 py-1 text-xs font-semibold text-ink/70 transition-colors hover:border-brand hover:text-brand"
+          >
+            {t}
+          </Link>
+        ))}
+      </div>
+
       {/* LATEST + MOST READ */}
       <section className="mt-12 grid gap-10 lg:grid-cols-[1fr_320px]">
         <div>
@@ -104,6 +123,32 @@ export default function HomePage() {
         </div>
 
         <aside className="lg:border-l lg:border-black/5 lg:pl-8">
+          <h2 className="mb-5 text-xl font-extrabold tracking-tight text-ink">
+            Latest updates
+          </h2>
+          <ol className="mb-8 space-y-3">
+            {all.slice(0, 6).map((a) => (
+              <li key={a.id} className="flex gap-3 border-b border-black/5 pb-3 last:border-0">
+                <span className="w-16 shrink-0 text-xs font-bold leading-snug text-brand">
+                  {a.date.includes("T") ? (
+                    new Date(a.date).toLocaleTimeString("en-GB", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  ) : (
+                    <RelativeTime date={a.date} />
+                  )}
+                </span>
+                <Link
+                  href={`/article/${a.slug}`}
+                  className="text-sm font-semibold leading-snug text-ink hover:text-brand"
+                >
+                  {a.title}
+                </Link>
+              </li>
+            ))}
+          </ol>
+
           <h2 className="mb-5 text-xl font-extrabold tracking-tight text-ink">
             Most Read
           </h2>
@@ -137,6 +182,25 @@ export default function HomePage() {
             <NewsletterForm variant="card" />
           </div>
         </aside>
+      </section>
+
+      {/* PUBLIC EYE TV — video stories (multimedia band) */}
+      <section id="public-eye-tv" className="mt-12 scroll-mt-32 rounded-2xl bg-ink p-6 sm:p-8">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-2xl font-extrabold tracking-tight text-white">
+            ▶ Public Eye TV
+          </h2>
+          <span className="text-sm font-semibold text-white/60">
+            Watch the stories
+          </span>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
+          {all
+            .filter((x) => x.youtubeId)
+            .map((a) => (
+              <ArticleCard key={a.id} article={a} />
+            ))}
+        </div>
       </section>
 
       {/* PER-SECTION MODULES — CDR-style "More from X" blocks */}
