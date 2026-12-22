@@ -41,6 +41,25 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+// GoTrue surfaces transient database/connection failures (its small
+// connection pool on shared projects blips under load) as
+// "Database error querying schema". Retry those once before giving up,
+// and translate them into a message the user can act on.
+function isTransientSignInError(error: {
+  message: string;
+  status?: number;
+}): boolean {
+  if (typeof error.status === "number" && error.status >= 500) return true;
+  const msg = error.message.toLowerCase();
+  return (
+    msg.includes("database error querying schema") ||
+    msg.includes("database error") ||
+    msg.includes("fetch failed") ||
+    msg.includes("network") ||
+    msg.includes("load failed")
+  );
+}
+
 async function fetchProfile(userId: string): Promise<Profile | null> {
   const sb = getSupabaseBrowser();
   const { data } = await sb
@@ -114,13 +133,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signIn = useCallback<AuthContextValue["signIn"]>(
     async (email, password) => {
       const sb = sbRef.current;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+      const attempt = () =>
+        sb.auth.signInWithPassword({ email, password });
+      let { error } = await attempt();
+      // One retry for transient auth-service failures; a pool blip usually
+      // clears within a second and a second attempt goes through.
+      if (error && isTransientSignInError(error)) {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        ({ error } = await attempt());
+      }
       if (error) {
         return {
           error:
             error.message === "Invalid login credentials"
               ? "Invalid email or password."
-              : error.message,
+              : isTransientSignInError(error)
+                ? "The sign-in service is briefly unavailable. Please try again in a moment."
+                : error.message,
         };
       }
       return {};
