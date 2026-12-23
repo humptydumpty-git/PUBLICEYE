@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import { roleLabel, useAuth } from "@/lib/auth";
 import { SITE } from "@/lib/data";
 
@@ -62,14 +63,9 @@ export default function LoginPage() {
         onSubmit={onSubmit}
         className="w-full max-w-sm rounded-2xl border border-black/10 bg-white p-6 shadow-card sm:p-8"
       >
-        <div className="mb-6 flex items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg text-white">
-            👁
-          </span>
-          <div>
-            <p className="text-sm font-extrabold text-ink">{SITE.name}</p>
-            <p className="text-xs text-ink/50">Account sign-in — new accounts use default password 12345678</p>
-          </div>
+        <div className="mb-6">
+          <Logo width={180} withLink={false} className="w-40" />
+          <p className="mt-2 text-xs text-ink/50">Account sign-in — new accounts use default password 12345678</p>
         </div>
 
         <h1 className="text-xl font-extrabold text-ink">Sign in</h1>
