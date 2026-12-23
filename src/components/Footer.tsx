@@ -48,7 +48,9 @@ export default function Footer() {
               { label: "About", href: "/about" },
               { label: "Advertise", href: "/advertise" },
               { label: "Contact", href: "/contact" },
+              { label: "Terms & Conditions", href: "/terms" },
               { label: "Privacy", href: "/privacy" },
+              { label: "Legal", href: "/legal" },
             ].map((l) => (
               <li key={l.href}>
                 <Link

@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Static pages: no lastModified — claiming "today" for every rebuild
   // would mislead crawlers about freshness.
-  const staticPages: MetadataRoute.Sitemap = ["", "/about", "/advertise", "/contact", "/privacy"].map(
+  const staticPages: MetadataRoute.Sitemap = ["", "/about", "/advertise", "/contact", "/privacy", "/terms", "/legal"].map(
     (p) => ({
       url: `${base}${p}`,
       changeFrequency: p === "" ? "daily" : "weekly",
